@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Data, embeddings and models (too large / licensed)
+data/raw/*
+data/processed/*
+embeddings/*
+results/checkpoints/*
+!**/.gitkeep
+*.pt
+*.bin
+*.safetensors
+*.onnx
+*.mdl
+*.npy
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

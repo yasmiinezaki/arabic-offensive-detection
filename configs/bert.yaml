@@ -1,0 +1,13 @@
+# MARBERT fine-tuning (M4)
+dataset: osact2022
+train_size: full        # full | 500 | 1000
+model_name: UBC-NLP/MARBERTv2
+max_len: 128
+batch_size: 32
+learning_rate: 2.0e-5
+epochs: 5
+warmup_ratio: 0.1
+weight_decay: 0.01
+early_stopping_patience: 2
+class_weights: true
+seeds: [1, 2, 3]

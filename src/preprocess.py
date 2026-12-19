@@ -1,0 +1,24 @@
+"""Step 4: Arabic tweet normalisation shared by all models."""
+import re
+
+_DIACRITICS = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670]")
+_TATWEEL = "\u0640"
+_URL = re.compile(r"https?://\S+|www\.\S+")
+_MENTION = re.compile(r"@\w+")
+_REPEAT = re.compile(r"(.)\1{2,}")
+
+
+def normalise(text: str) -> str:
+    """Clean one tweet. Emojis are kept as tokens."""
+    text = _URL.sub(" URL ", text)
+    text = _MENTION.sub(" @USER ", text)
+    text = _DIACRITICS.sub("", text).replace(_TATWEEL, "")
+    text = re.sub("[إأآ]", "ا", text)
+    text = text.replace("ى", "ي").replace("ة", "ه")
+    text = _REPEAT.sub(r"\1\1", text)          # e.g. ههههه -> هه
+    text = text.replace("<LF>", " ")            # OSACT line-break marker
+    return re.sub(r"\s+", " ", text).strip()
+
+
+if __name__ == "__main__":
+    print(normalise("@user إنتَ حمــــار جداااا https://t.co/x 😡"))

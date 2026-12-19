@@ -1,0 +1,18 @@
+# Shared settings for GRU, BiLSTM and CNN-BiLSTM (M1-M3)
+dataset: osact2022
+train_size: full        # full | 500 | 1000
+max_len: 64
+embedding_path: embeddings/aravec_twitter_cbow_300.mdl
+embedding_dim: 300
+freeze_embeddings: false
+hidden_size: 128
+num_layers: 1
+dropout: 0.3
+cnn_filters: 128        # CNN-BiLSTM only
+cnn_kernel_size: 3      # CNN-BiLSTM only
+batch_size: 64
+learning_rate: 0.001
+epochs: 20
+early_stopping_patience: 3
+class_weights: true
+seeds: [1, 2, 3]

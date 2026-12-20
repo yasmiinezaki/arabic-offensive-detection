@@ -21,18 +21,21 @@ def build_vocab(tweets, min_freq: int = 2) -> dict:
 
 def embedding_matrix(vocab: dict, aravec_path: str, dim: int = 300, seed: int = 1):
     """Returns (matrix, oov_rate). Unknown words get small random vectors."""
-    kv = Word2Vec.load(aravec_path).wv
+    w2vec = Word2Vec.load(aravec_path).wv
     rng = np.random.default_rng(seed)
     matrix = rng.normal(0, 0.1, (len(vocab), dim)).astype("float32")
+    #for padding only
     matrix[0] = 0.0
     missing = 0
     for word, idx in vocab.items():
+        # skip for pad and unk
         if idx < 2:
             continue
-        if word in kv:
-            matrix[idx] = kv[word]
+        if word in w2vec:
+            matrix[idx] = w2vec[word]
         else:
             missing += 1
+    # return the embeddings and the ratio of the OOV words
     return matrix, missing / max(1, len(vocab) - 2)
 
 

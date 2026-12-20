@@ -22,6 +22,8 @@ import pandas as pd
 import torch
 import yaml
 
+from DataHandling.embeddings import build_vocab
+from DataHandling.DataLoaders import get_embedding, get_loaders
 import models
 from data import load_splits
 from metrics import compute
@@ -55,7 +57,13 @@ def main():
     run_name = f"{cfg['dataset']}_{cfg['model']}_{cfg['train_size']}_seed{cfg['seed']}"
     print(f"Run: {run_name}")
 
-    splits = load_splits(cfg)
+    splits = load_splits(cfg["dataset"])
+    vocab = build_vocab(splits["train"]["tweet"])
+    embedding, oov_rate = get_embedding(vocab, cfg["dataset"])
+    print(f"vocab size: {len(vocab)}, OOV rate: {oov_rate:.2%}")
+    loaders = get_loaders(splits, vocab, cfg["max_len"], cfg["batch_size"])
+
+    
     print("  sizes: " + ", ".join(f"{k}={len(v)}" for k, v in splits.items()))
 
     model = models.get(cfg["model"])(cfg)

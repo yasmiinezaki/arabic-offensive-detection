@@ -74,6 +74,16 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop_duplicates(subset=TWEET_COLUMN).reset_index(drop=True)
 
 
+def drop_train_overlap(splits: dict, name: str) -> dict:
+    """Remove test tweets that also appear in train, so the test set stays unseen."""
+    if "train" not in splits or "test" not in splits:
+        return splits
+    test = splits["test"]
+    in_train = test[TWEET_COLUMN].isin(splits["train"][TWEET_COLUMN])
+    print(f"{name}: dropped {in_train.sum()} test tweets also in train")
+    return {**splits, "test": test[~in_train].reset_index(drop=True)}
+
+
 def split_train(splits: dict) -> dict:
     """Split train 80/20 into train/val, keeping the same offensive ratio in both."""
     if "train" not in splits:
@@ -114,7 +124,8 @@ def main():
         splits = {}
         for key, data in LOADERS[name]().items():
             splits[key] = clean(data)
-        # key will be train/test
+        splits = drop_train_overlap(splits, name)
+        # key will be train/val/test
         for key, data in split_train(splits).items():
             data[[TWEET_COLUMN, LABEL_COLUMN]].to_csv(OUT / f"{name}_{key}.csv", index=False)
             rows.append(stats(name, key, data))

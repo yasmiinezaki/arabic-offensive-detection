@@ -6,14 +6,18 @@ import argparse
 from pathlib import Path
 
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 from preprocess import normalise
 from datasets import load_dataset
 
 RAW = Path("data/raw")
 OUT = Path("data/processed")
+STATS = Path("results/tables/data_stats.csv")
 LABEL_COLUMN = "label"
 TWEET_COLUMN = "tweet"
+VAL_SIZE = 0.2
+SEED = 1
 # the output data will be as follows : 
 #out[train] = id [1:inf], tweet [arabic tweet], label [0,1] 
 #out[test] = id [1:inf], tweet [arabic tweet], label [0,1] 
@@ -55,7 +59,7 @@ def load_lhsab() -> dict:
     ds = load_dataset("arbml/L_HSAB")
     df = ds["train"].to_pandas()  # the only split on the hub
     # The hub copy is UTF-8 text that was wrongly decoded as latin-1; undo that.
-    df[TWEET_COLUMN] = df[TWEET_COLUMN].map(lambda t: t.encode("latin-1").decode("utf-8"))
+    df[TWEET_COLUMN] = df["Tweet"].map(lambda t: t.encode("latin-1").decode("utf-8"))
     # 1 = abusive, 2 = hate, 3 = normal (0 is an unused null class)
     df[LABEL_COLUMN] = df[LABEL_COLUMN].map({1: 1, 2: 1, 3: 0})
 
@@ -70,6 +74,15 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop_duplicates(subset=TWEET_COLUMN).reset_index(drop=True)
 
 
+def split_train(splits: dict) -> dict:
+    """Split train 80/20 into train/val, keeping the same offensive ratio in both."""
+    if "train" not in splits:
+        return splits
+    train, val = train_test_split(splits["train"], test_size=VAL_SIZE,
+                                  stratify=splits["train"][LABEL_COLUMN], random_state=SEED)
+    return {**splits, "train": train, "val": val}
+
+
 def stats(name: str, split: str, df: pd.DataFrame) -> dict:
     n_total = len(df)
     n_offensive = int((df[LABEL_COLUMN] == 1).sum())
@@ -82,6 +95,15 @@ def stats(name: str, split: str, df: pd.DataFrame) -> dict:
     }
 
 
+def save_stats(rows: list) -> None:
+    """Add rows to the stats table; a re-run replaces that dataset/split's old row."""
+    df = pd.DataFrame(rows)
+    if STATS.exists():
+        df = pd.concat([pd.read_csv(STATS), df], ignore_index=True)
+        df = df.drop_duplicates(subset=["dataset", "split"], keep="last")
+    df.to_csv(STATS, index=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", nargs="+", default=list(LOADERS))
@@ -89,14 +111,15 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     for name in args.datasets:
-        dataset = LOADERS[name]().items() #invoke the loader function to load the dataset
-        # key will be train/val
-        for key, data in dataset:
-            data = clean(data)
+        splits = {}
+        for key, data in LOADERS[name]().items():
+            splits[key] = clean(data)
+        # key will be train/test
+        for key, data in split_train(splits).items():
             data[[TWEET_COLUMN, LABEL_COLUMN]].to_csv(OUT / f"{name}_{key}.csv", index=False)
             rows.append(stats(name, key, data))
     # TODO: check OSACT 4 vs 5 overlap and drop shared tweets from test sets.
-    pd.DataFrame(rows).to_csv("results/tables/data_stats.csv", index=False)
+    save_stats(rows)
 
 
 if __name__ == "__main__":

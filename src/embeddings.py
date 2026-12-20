@@ -7,11 +7,14 @@ from gensim.models import Word2Vec
 PAD, UNK = "<pad>", "<unk>"
 
 
-def build_vocab(texts, min_freq: int = 2) -> dict:
-    counts = Counter(w for t in texts for w in t.split())
+def build_vocab(tweets, min_freq: int = 2) -> dict:
+    counts = Counter()
+    for tweet in tweets: 
+        for word in tweet.split():
+            counts[word] += 1
     vocab = {PAD: 0, UNK: 1}
-    for word, c in counts.most_common():
-        if c >= min_freq:
+    for word, count in counts.most_common():
+        if count >= min_freq:
             vocab[word] = len(vocab)
     return vocab
 
@@ -33,6 +36,22 @@ def embedding_matrix(vocab: dict, aravec_path: str, dim: int = 300, seed: int = 
     return matrix, missing / max(1, len(vocab) - 2)
 
 
-def encode(text: str, vocab: dict, max_len: int) -> list:
-    ids = [vocab.get(w, 1) for w in text.split()][:max_len]
-    return ids + [0] * (max_len - len(ids))
+def to_ids(tweet: str, vocab: dict) -> list:
+    """Map each word to its id; unseen words become <unk>."""
+    unk_id = vocab[UNK]
+    ids = []
+    for word in tweet.split():
+        ids.append(vocab.get(word, unk_id))
+    return ids
+
+
+def pad(ids: list, vocab: dict, max_len: int) -> list:
+    """Truncate to max_len, or pad with <pad> up to max_len."""
+    ids = ids[:max_len]
+    return ids + [vocab[PAD]] * (max_len - len(ids))
+
+
+def encode(tweet: str, vocab: dict, max_len: int) -> list:
+    return pad(to_ids(tweet, vocab), vocab, max_len)
+
+

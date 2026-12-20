@@ -58,6 +58,8 @@ def load_lhsab() -> dict:
     df[TWEET_COLUMN] = df[TWEET_COLUMN].map(lambda t: t.encode("latin-1").decode("utf-8"))
     # 1 = abusive, 2 = hate, 3 = normal (0 is an unused null class)
     df[LABEL_COLUMN] = df[LABEL_COLUMN].map({1: 1, 2: 1, 3: 0})
+    df = df.dropna(subset=[LABEL_COLUMN])  # drop the unused 0 class
+    df[LABEL_COLUMN] = df[LABEL_COLUMN].astype(int)
 
     return {"test": df[[TWEET_COLUMN, LABEL_COLUMN]]}
 

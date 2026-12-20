@@ -1,6 +1,7 @@
 """Step 4: Arabic tweet normalisation shared by all models."""
 import re
 
+#maybe this should change => does diacritics doesn't really change the word menaing?
 _DIACRITICS = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670]")
 _TATWEEL = "\u0640"
 _URL = re.compile(r"https?://\S+|www\.\S+")
@@ -21,4 +22,4 @@ def normalise(text: str) -> str:
 
 
 if __name__ == "__main__":
-    print(normalise("@user إنتَ حمــــار جداااا https://t.co/x 😡"))
+    print(normalise("❤️❤️@TESTUSR في قلبي يااا مغلاك وبعينييي يا محلاك"))

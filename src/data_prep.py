@@ -1,6 +1,6 @@
-"""Steps 2-3: convert raw datasets to data/processed/<name>_{train,dev,test}.csv.
+"""Steps 2-3: convert raw datasets to data/processed/<name>_{train,val,test}.csv.
 
-Output columns: id, text, label (1 = offensive, 0 = not offensive).
+Output columns: id, tweet, label (1 = offensive, 0 = not offensive).
 """
 import argparse
 from pathlib import Path
@@ -8,41 +8,77 @@ from pathlib import Path
 import pandas as pd
 
 from preprocess import normalise
+from datasets import load_dataset
 
 RAW = Path("data/raw")
 OUT = Path("data/processed")
+LABEL_COLUMN = "label"
+TWEET_COLUMN = "tweet"
+# the output data will be as follows : 
+#out[train] = id [1:inf], tweet [arabic tweet], label [0,1] 
+#out[test] = id [1:inf], tweet [arabic tweet], label [0,1] 
+def load_osact5() -> dict:
+    ds = load_dataset("arbml/osact5_hatespeech")
+    out = {}
+    
+    df = ds["train"].to_pandas()
+    df[LABEL_COLUMN] = df["off"].map({"NOT_OFF": 0, "OFF": 1})
+    out["train"] = df[[TWEET_COLUMN, LABEL_COLUMN]]
+
+    df = ds["validation"].to_pandas()
+    df[LABEL_COLUMN] = df["off"].map({"NOT_OFF": 0, "OFF": 1})
+    out["test"] = df[[TWEET_COLUMN, LABEL_COLUMN]]
+    return out
+
+# the output data will be as follows : 
+#out[train] = id [1:inf], tweet [arabic tweet], label [0,1] 
+#out[test] = id [1:inf], tweet [arabic tweet], label [0,1]
+def load_osact4() -> dict:
+    ds = load_dataset("arbml/OSACT4_hatespeech")
+    out = {}
+    
+    df = ds["train"].to_pandas()
+
+    df[LABEL_COLUMN] = df["offensive"]
+    out["train"] = df[[TWEET_COLUMN, LABEL_COLUMN]]
+
+    df = ds["validation"].to_pandas()
+    df[LABEL_COLUMN] = df["offensive"]
+    out["test"] = df[[TWEET_COLUMN, LABEL_COLUMN]]
+    return out
 
 
-def load_osact2022() -> dict:
-    # TODO: read the official train/dev/test files from data/raw/osact2022/
-    # and map OFF -> 1, NOT_OFF -> 0.
-    raise NotImplementedError
-
-
-def load_osact2020() -> dict:
-    # TODO: same as above for data/raw/osact2020/
-    raise NotImplementedError
-
-
+# the output data will be as follows :
+# out[test] = tweet [arabic tweet], label [0,1] (unseen-data test set, so no train split)
+# we will use it as a test dataset
 def load_lhsab() -> dict:
-    # TODO: data/raw/lhsab/. Map abusive + hate -> 1, normal -> 0. Test split only.
-    raise NotImplementedError
+    ds = load_dataset("arbml/L_HSAB")
+    df = ds["train"].to_pandas()  # the only split on the hub
+    # The hub copy is UTF-8 text that was wrongly decoded as latin-1; undo that.
+    df[TWEET_COLUMN] = df[TWEET_COLUMN].map(lambda t: t.encode("latin-1").decode("utf-8"))
+    # 1 = abusive, 2 = hate, 3 = normal (0 is an unused null class)
+    df[LABEL_COLUMN] = df[LABEL_COLUMN].map({1: 1, 2: 1, 3: 0})
 
+    return {"test": df[[TWEET_COLUMN, LABEL_COLUMN]]}
 
-LOADERS = {"osact2022": load_osact2022, "osact2020": load_osact2020, "lhsab": load_lhsab}
+LOADERS = {"osact5": load_osact5, "osact4": load_osact4, "lhsab": load_lhsab}
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
-    df["text"] = df["text"].astype(str).map(normalise)
-    return df.drop_duplicates(subset="text").reset_index(drop=True)
+    df[TWEET_COLUMN] = df[TWEET_COLUMN].astype(str).map(normalise)
+    return df.drop_duplicates(subset=TWEET_COLUMN).reset_index(drop=True)
 
 
 def stats(name: str, split: str, df: pd.DataFrame) -> dict:
+    n_total = len(df)
+    n_offensive = int((df[LABEL_COLUMN] == 1).sum())
     return {
-        "dataset": name, "split": split, "size": len(df),
-        "offensive_pct": round(100 * df["label"].mean(), 1),
-        "avg_words": round(df["text"].str.split().str.len().mean(), 1),
+        "dataset": name, "split": split, "size": n_total,
+        "offensive": n_offensive,
+        "not_offensive": n_total - n_offensive,
+        "offensive_%": round(100 * (n_offensive / n_total), 2),
+        "avg_words": round(df[TWEET_COLUMN].str.split().str.len().mean(), 2),
     }
 
 
@@ -53,11 +89,13 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     for name in args.datasets:
-        for split, df in LOADERS[name]().items():
-            df = clean(df)
-            df[["id", "text", "label"]].to_csv(OUT / f"{name}_{split}.csv", index=False)
-            rows.append(stats(name, split, df))
-    # TODO: check OSACT 2020 vs 2022 overlap and drop shared tweets from test sets.
+        dataset = LOADERS[name]().items() #invoke the loader function to load the dataset
+        # key will be train/val
+        for key, data in dataset:
+            data = clean(data)
+            data[[TWEET_COLUMN, LABEL_COLUMN]].to_csv(OUT / f"{name}_{key}.csv", index=False)
+            rows.append(stats(name, key, data))
+    # TODO: check OSACT 4 vs 5 overlap and drop shared tweets from test sets.
     pd.DataFrame(rows).to_csv("results/tables/data_stats.csv", index=False)
 
 

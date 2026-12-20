@@ -18,6 +18,7 @@ def normalise(text: str) -> str:
     text = text.replace("ى", "ي").replace("ة", "ه")
     text = _REPEAT.sub(r"\1\1", text)          # e.g. ههههه -> هه
     text = text.replace("<LF>", " ")            # OSACT line-break marker
+    text = text.replace("_", " ").replace("#", " ")  # #بايع_الكليجا -> بايع الكليجا
     return re.sub(r"\s+", " ", text).strip()
 
 

@@ -110,21 +110,6 @@
   - training time
 - Every setting is run with 3 random seeds and reported as mean ± standard deviation.
 
-## 9. Work plan
-
-- The step-by-step work plan (Steps 1-13, with tasks and outputs) is in [work_plan.md](work_plan.md).
-
-## 10. Timeline
-
-| Week | Steps |
-|---|---|
-| 1 | Steps 1-5: setup, data, checks, preprocessing, subsets |
-| 2 | Steps 6-7: embeddings and recurrent models |
-| 3 | Step 8: MARBERT fine-tuning; start Step 9 (E1) |
-| 4 | Step 9: E2, E3, E4 |
-| 5 | Steps 10-12: efficiency measurement, optional M5, analysis |
-| 6 | Step 13: report and presentation |
-
 ## 11. Expected outcomes
 
 - MARBERT is expected to give the highest macro-F1; shared-task winners reached about 0.85 (OSACT 2022) and 0.90 (OSACT 2020).

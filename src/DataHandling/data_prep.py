@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from preprocess import normalise
+from DataHandling.preprocess import normalise
 from datasets import load_dataset
 
 RAW = Path("data/raw")

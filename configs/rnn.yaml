@@ -1,6 +1,5 @@
 # Shared settings for GRU, BiLSTM and CNN-BiLSTM (M1-M3)
-dataset: osact2022
-train_size: full        # full | 500 | 1000
+dataset: osact5
 max_len: 64
 embedding_path: embeddings/aravec_twitter_cbow_300.mdl
 embedding_dim: 300

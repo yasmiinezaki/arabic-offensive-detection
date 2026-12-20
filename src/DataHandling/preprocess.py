@@ -7,6 +7,9 @@ _TATWEEL = "\u0640"
 _URL = re.compile(r"https?://\S+|www\.\S+")
 _MENTION = re.compile(r"@\w+")
 _REPEAT = re.compile(r"(.)\1{2,}")
+# Latin words and digits (Western, Arabic-Indic, Persian); @USER and URL are matched first so they survive
+_LATIN_DIGITS = re.compile(r"@USER|URL|[A-Za-z0-9\u0660-\u0669\u06F0-\u06F9]+")
+_KEEP = {"@USER", "URL"}
 
 
 def normalise(text: str) -> str:
@@ -18,6 +21,7 @@ def normalise(text: str) -> str:
     text = text.replace("ى", "ي").replace("ة", "ه")
     text = _REPEAT.sub(r"\1\1", text)          # e.g. ههههه -> هه
     text = text.replace("<LF>", " ")            # OSACT line-break marker
+    text = _LATIN_DIGITS.sub(lambda m: m.group() if m.group() in _KEEP else " ", text)
     text = text.replace("_", " ").replace("#", " ")  # #بايع_الكليجا -> بايع الكليجا
     return re.sub(r"\s+", " ", text).strip()
 

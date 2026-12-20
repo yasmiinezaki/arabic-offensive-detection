@@ -1,6 +1,5 @@
 # MARBERT fine-tuning (M4)
-dataset: osact2022
-train_size: full        # full | 500 | 1000
+dataset: osact5
 model_name: UBC-NLP/MARBERTv2
 max_len: 128
 batch_size: 32

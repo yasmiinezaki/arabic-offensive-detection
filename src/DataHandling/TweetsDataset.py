@@ -4,7 +4,7 @@ from DataHandling.embeddings import encode
 
 class TweetDataset(Dataset):
     def __init__(self, df, vocab, max_len=64):
-        self.x = [encode(tweet, vocab, max_len) for tweet in df["tweet"]]
+        self.x = encode(df["tweet"].tolist(), vocab, max_len)
         self.y = df["label"].tolist()
 
     def __len__(self):

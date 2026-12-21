@@ -1,0 +1,11 @@
+model: cnn_bilstm
+
+embedding_path: embeddings/full_grams_cbow_300_twitter.mdl
+embedding_dim: 300
+freeze_embeddings: false
+min_word_count: 2
+
+cnn_filters: 128
+cnn_kernel_size: 3
+hidden_size: 128
+dropout: 0.3

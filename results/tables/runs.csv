@@ -1,0 +1,3 @@
+time,run,dataset,model,train_size,seed,test_set,macro_f1,offensive_f1,accuracy,parameters,train_seconds
+2026-12-21 13:58,osact5_cnn_bilstm_full_seed1,osact5,cnn_bilstm,full,1,test,0.7438,0.6571,0.773,2819334,33.0
+2026-12-21 13:58,osact5_cnn_bilstm_full_seed1,osact5,cnn_bilstm,full,1,lhsab,0.6559,0.6068,0.6628,2819334,33.0

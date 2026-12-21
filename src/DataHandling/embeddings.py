@@ -7,38 +7,26 @@ import numpy as np
 from gensim.models import Word2Vec
 
 PAD, UNK = "<pad>", "<unk>"
+SPECIAL_TOKENS = [PAD, UNK]  # get ids 0 and 1
 
 
 def build_vocab(tweets, min_freq: int = 2) -> dict:
-    counts = Counter()
-    for tweet in tweets: 
-        for word in tweet.split():
-            counts[word] += 1
-    vocab = {PAD: 0, UNK: 1}
-    for word, count in counts.most_common():
-        if count >= min_freq:
-            vocab[word] = len(vocab)
-    return vocab
+    """Map every word seen at least min_freq times to an id."""
+    counts = Counter(word for tweet in tweets for word in tweet.split())
+    frequent = [word for word, count in counts.most_common() if count >= min_freq]
+    return {word: idx for idx, word in enumerate(SPECIAL_TOKENS + frequent)}
 
 
 def embedding_matrix(vocab: dict, aravec_path: str, dim: int = 300, seed: int = 1):
-    """Returns (matrix, oov_rate). Unknown words get small random vectors."""
-    w2vec = Word2Vec.load(aravec_path).wv
-    rng = np.random.default_rng(seed)
-    matrix = rng.normal(0, 0.1, (len(vocab), dim)).astype("float32")
-    #for padding only
-    matrix[0] = 0.0
-    missing = 0
-    for word, idx in vocab.items():
-        # skip for pad and unk
-        if idx < 2:
-            continue
-        if word in w2vec:
-            matrix[idx] = w2vec[word]
-        else:
-            missing += 1
-    # return the embeddings and the ratio of the OOV words
-    return matrix, missing / max(1, len(vocab) - 2)
+    """Returns (matrix, oov_rate). Words missing from AraVec keep a small random vector."""
+    aravec = Word2Vec.load(aravec_path).wv
+    matrix = np.random.default_rng(seed).normal(0, 0.1, (len(vocab), dim)).astype("float32")
+    matrix[vocab[PAD]] = 0.0
+
+    words = [word for word in vocab if word not in SPECIAL_TOKENS]
+    known = [word for word in words if word in aravec]
+    matrix[[vocab[word] for word in known]] = [aravec[word] for word in known]
+    return matrix, 1 - len(known) / max(1, len(words))
 
 
 def save_embeddings(vocab: dict, embedding, oov_rate: float, out_dir: str) -> None:
@@ -68,22 +56,22 @@ def get_embeddings(tweets, aravec_path: str, out_dir: str, dim: int = 300):
     return vocab, embedding, oov_rate
 
 
-def to_ids(tweet: str, vocab: dict) -> list:
-    """Map each word to its id; unseen words become <unk>."""
+def to_ids(tweet: str, vocab: dict, max_len: int) -> list:
+    """Map each word to its id (unseen words become <unk>), truncated to max_len.
+    An empty tweet becomes a single <unk>."""
     unk_id = vocab[UNK]
-    ids = []
-    for word in tweet.split():
-        ids.append(vocab.get(word, unk_id))
-    return ids
+    ids = [vocab.get(word, unk_id) for word in tweet.split()][:max_len]
+    return ids or [unk_id]
 
 
-def pad(ids: list, vocab: dict, max_len: int) -> list:
-    """Truncate to max_len, or pad with <pad> up to max_len."""
-    ids = ids[:max_len]
-    return ids + [vocab[PAD]] * (max_len - len(ids))
+def pad(batch_ids: list, vocab: dict) -> list:
+    """Pad every id list with <pad> up to the longest one in the batch."""
+    width = max(len(ids) for ids in batch_ids)
+    return [ids + [vocab[PAD]] * (width - len(ids)) for ids in batch_ids]
 
 
-def encode(tweet: str, vocab: dict, max_len: int) -> list:
-    return pad(to_ids(tweet, vocab), vocab, max_len)
+def encode(tweets: list, vocab: dict, max_len: int) -> list:
+    """Turn a list of tweets into equal-length lists of ids."""
+    return pad([to_ids(tweet, vocab, max_len) for tweet in tweets], vocab)
 
 

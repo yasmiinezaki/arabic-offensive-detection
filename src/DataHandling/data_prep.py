@@ -8,6 +8,8 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so src/ is on the path when run as a script
 from DataHandling.preprocess import normalise
 from datasets import load_dataset
 
@@ -26,10 +28,12 @@ def load_osact5() -> dict:
     out = {}
     
     df = ds["train"].to_pandas()
+    df["off"] = df["off"].map(ds["train"].features["off"].int2str)  # class id -> "OFF" / "NOT_OFF"
     df[LABEL_COLUMN] = df["off"].map({"NOT_OFF": 0, "OFF": 1})
     out["train"] = df[[TWEET_COLUMN, LABEL_COLUMN]]
 
     df = ds["validation"].to_pandas()
+    df["off"] = df["off"].map(ds["validation"].features["off"].int2str)  # class id -> "OFF" / "NOT_OFF"
     df[LABEL_COLUMN] = df["off"].map({"NOT_OFF": 0, "OFF": 1})
     out["test"] = df[[TWEET_COLUMN, LABEL_COLUMN]]
     return out
@@ -61,8 +65,8 @@ def load_lhsab() -> dict:
     # The hub copy is UTF-8 text that was wrongly decoded as latin-1; undo that.
     df[TWEET_COLUMN] = df["Tweet"].map(lambda t: t.encode("latin-1").decode("utf-8"))
     # 1 = abusive, 2 = hate, 3 = normal (0 is an unused null class)
-    df = df.dropna(subset=[LABEL_COLUMN])  # drop the unused 0 class
     df[LABEL_COLUMN] = df[LABEL_COLUMN].map({1: 1, 2: 1, 3: 0})
+    df = df.dropna(subset=[LABEL_COLUMN])  # drop the unused 0 class (map turns it into NaN)
 
     return {"test": df[[TWEET_COLUMN, LABEL_COLUMN]]}
 

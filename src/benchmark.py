@@ -20,7 +20,6 @@ import pandas as pd
 import psutil
 import torch
 
-from data import read
 from models.base import BaseModel
 
 
@@ -66,7 +65,7 @@ def main():
 
     torch.set_num_threads(args.threads)
     if args.one:  # child process: time one checkpoint and print the result as JSON
-        tweets = read(args.dataset, "test")["tweet"].tolist()[: args.n]
+        tweets = pd.read_csv(f"data/processed/{args.dataset}_test.csv")["tweet"].astype(str).tolist()[: args.n]
         print(json.dumps(benchmark(args.checkpoints[0], tweets)))
         return
 

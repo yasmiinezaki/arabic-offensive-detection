@@ -3,36 +3,47 @@
 Comparing small sequence models (GRU, BiLSTM, CNN-BiLSTM with AraVec embeddings) with MARBERT for real-time Arabic offensive tweet detection. We report macro-F1 together with CPU latency, memory and model size, using full and low-data (500 / 1,000 tweets) training sets.
 
 - Project plan: [docs/project_plan.md](docs/project_plan.md)
-- Step-by-step work plan: [docs/work_plan.md](docs/work_plan.md)
+- Framework guide: [docs/framework_guide.md](docs/framework_guide.md)
 
 ## Repository structure
 
 ```
 arabic-offensive-detection/
-├── configs/            # experiment settings (YAML)
+├── configs/
+│   ├── base.yaml          # settings shared by all models
+│   ├── template.yaml      # copy this for a new model
+│   └── <model>.yaml       # one file per model (you create these)
 ├── data/
-│   ├── raw/            # original dataset files (not committed)
-│   ├── processed/      # train/dev/test CSVs: id,text,label (not committed)
-│   └── subsets/        # tweet IDs of the 500 / 1,000 low-data subsets
-├── docs/               # project plan and work plan
-├── embeddings/         # AraVec model files (not committed)
-├── notebooks/          # Colab / Kaggle notebooks
-├── report/             # final report and slides
+│   ├── raw/               # original files (not committed)
+│   └── processed/         # <dataset>_train.csv / _test.csv with columns tweet,label (not committed)
+├── docs/                  # project plan, framework guide
+├── embeddings/            # pretrained word vectors, e.g. AraVec (not committed)
+├── notebooks/             # Colab / Kaggle notebooks
+├── report/
 ├── results/
-│   ├── checkpoints/    # saved models (not committed)
-│   ├── figures/        # plots for the report
-│   └── tables/         # results and efficiency CSVs
+│   ├── tables/runs.csv    # one row per run, every model
+│   ├── tables/efficiency.csv
+│   ├── runs/              # full details of each run (JSON)
+│   └── checkpoints/       # saved models (not committed)
 └── src/
-    ├── data_prep.py    # Step 2-3: convert datasets, remove duplicates, statistics
-    ├── preprocess.py   # Step 4: Arabic text normalisation
-    ├── subsets.py      # Step 5: stratified low-data subsets
-    ├── embeddings.py   # Step 6: vocabulary + AraVec embedding matrix
-    ├── models.py       # Step 7: GRU, BiLSTM, CNN-BiLSTM
-    ├── train_rnn.py    # Step 7: train recurrent models
-    ├── train_bert.py   # Step 8: fine-tune MARBERT
-    ├── evaluate.py     # metrics (macro-F1, per-class F1, confusion matrix)
-    └── benchmark.py    # Step 10: latency, memory, size
+    ├── run.py             # train + test ONE model  <- the script you run
+    ├── benchmark.py       # CPU speed / memory / size of saved models
+    ├── DataHandling/
+    │   ├── data_prep.py   # download + clean datasets -> data/processed/<name>_{train,val,test}.csv
+    │   ├── preprocess.py  # Arabic text normalisation
+    │   ├── DataLoaders.py # train / val / test splits, embedding + DataLoader helpers
+    │   ├── embeddings.py  # vocabulary + AraVec embedding matrix (cached)
+    │   └── TweetsDataset.py
+    ├── trainer.py         # the shared training loop (early stopping, class weights)
+    ├── metrics.py         # macro-F1, offensive F1, accuracy, confusion matrix
+    └── models/
+        ├── __init__.py    # model registry
+        ├── base.py        # BaseModel: the interface every model follows
+        ├── template.py    # copy this to add a new model
+        └── <model>.py     # your models (one file each)
 ```
+
+How the framework works and how to add a model: [docs/framework_guide.md](docs/framework_guide.md)
 
 ## Setup
 
@@ -44,22 +55,25 @@ pip install -r requirements.txt
 
 ## Data
 
-| Dataset | Role | Put files in |
+`src/DataHandling/data_prep.py` downloads the datasets from the Hugging Face Hub and writes each dataset to `data/processed/<name>_train.csv`, `_val.csv` and `_test.csv` with columns `tweet` and `label`. Test tweets that also appear in train are removed.
+
+| Name in code | Dataset | Role |
 |---|---|---|
-| OSACT 2022 (OSACT5) | Main dataset | `data/raw/osact2022/` |
-| OSACT 2020 (OSACT4) | Second dataset | `data/raw/osact2020/` |
-| L-HSAB | Unseen-data test set | `data/raw/lhsab/` |
+| `osact5` | OSACT 2022 | Main dataset |
+| `osact4` | OSACT 2020 | Second dataset |
+| `lhsab` | L-HSAB | Unseen-data test set (test only) |
 
-Datasets and embeddings are not committed because of size and licence terms. Each team member downloads them locally.
+Datasets, embeddings and checkpoints are not committed.
 
-## Running (once implemented)
+## Running
+
+Run all commands from the repository root.
 
 ```bash
-python src/data_prep.py
-python src/subsets.py --dataset osact2022 --sizes 500 1000 --seeds 1 2 3
-python src/train_rnn.py --config configs/rnn.yaml --model bilstm --seed 1
-python src/train_bert.py --config configs/bert.yaml --seed 1
-python src/benchmark.py --models gru bilstm cnn_bilstm marbert
+python src/DataHandling/data_prep.py                               # once
+python src/run.py --config configs/my_model.yaml                   # full data, seed 1
+python src/run.py --config configs/my_model.yaml --seed 2 --train_size 500
+python src/benchmark.py results/checkpoints/osact5_*_full_seed1.pt # timing, same machine for all
 ```
 
 ## Team workflow

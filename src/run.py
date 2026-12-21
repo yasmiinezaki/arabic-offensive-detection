@@ -22,10 +22,10 @@ import pandas as pd
 import torch
 import yaml
 
-from DataHandling.embeddings import build_vocab
-from DataHandling.DataLoaders import get_embedding, get_loaders
+from sklearn.model_selection import train_test_split
+
+from DataHandling.DataLoaders import load_splits
 import models
-from data import load_splits
 from metrics import compute
 
 RESULTS = Path("results")
@@ -58,21 +58,25 @@ def main():
     print(f"Run: {run_name}")
 
     splits = load_splits(cfg["dataset"])
-    vocab = build_vocab(splits["train"]["tweet"])
-    embedding, oov_rate = get_embedding(vocab, cfg["dataset"])
-    print(f"vocab size: {len(vocab)}, OOV rate: {oov_rate:.2%}")
-    loaders = get_loaders(splits, vocab, cfg["max_len"], cfg["batch_size"])
+    # low-data runs (train_size 500 / 1000): a stratified sample of train, different per seed
+    if cfg["train_size"] != "full" and int(cfg["train_size"]) < len(splits["train"]):
+        splits["train"], _ = train_test_split(splits["train"], train_size=int(cfg["train_size"]),
+                                              stratify=splits["train"]["label"],
+                                              random_state=cfg["seed"])
+    # unseen datasets that only have a test file (e.g. lhsab)
+    for name in cfg.get("extra_test") or []:
+        splits[name] = pd.read_csv(f"data/processed/{name}_test.csv")
+        splits[name]["tweet"] = splits[name]["tweet"].astype(str)
 
-    
     print("  sizes: " + ", ".join(f"{k}={len(v)}" for k, v in splits.items()))
 
     model = models.get(cfg["model"])(cfg)
     start = time.time()
-    epoch_log = model.fit(splits["train"], splits["dev"])
+    epoch_log = model.fit(splits["train"], splits["val"])
     train_seconds = round(time.time() - start, 1)
 
     scores = {name: compute(df["label"].tolist(), model.predict(df["tweet"].tolist()))
-              for name, df in splits.items() if name not in ("train", "dev")}
+              for name, df in splits.items() if name not in ("train", "val")}
 
     for folder in ("tables", "runs", "checkpoints"):
         (RESULTS / folder).mkdir(parents=True, exist_ok=True)

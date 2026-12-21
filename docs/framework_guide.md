@@ -14,7 +14,7 @@ How the training and testing code is organised, and how to add a new model.
 ```mermaid
 flowchart LR
     A["configs/base.yaml<br/>+ configs/&lt;model&gt;.yaml"] --> R["run.py"]
-    D["data/processed/*.csv"] --> S["data.py<br/>train / dev / test<br/>+ low-data subsets"]
+    D["data/processed/*.csv"] --> S["DataHandling/DataLoaders.py<br/>train / val / test"]
     S --> R
     R --> M["models/&lt;model&gt;.py<br/>build() + encode()"]
     M --> T["trainer.py<br/>shared training loop"]
@@ -26,16 +26,17 @@ flowchart LR
     B --> O3["results/tables/efficiency.csv"]
 ```
 
-**Before the first run:** run `python src/data_prep.py` once. It must create `data/processed/<name>_train.csv` and `<name>_test.csv` with two columns, `tweet` and `label` (1 = offensive, 0 = not offensive), for `osact5`, `osact4` (train + test) and `lhsab` (test only).
+**Before the first run:** run `python src/DataHandling/data_prep.py` once. It creates `data/processed/<name>_train.csv`, `_val.csv` and `_test.csv` with two columns, `tweet` and `label` (1 = offensive, 0 = not offensive), for `osact5` and `osact4`, and `lhsab_test.csv` (test only).
 
 What happens when you run `python src/run.py --config configs/my_model.yaml`:
 
 1. **Config:** `run.py` reads `base.yaml`, then `my_model.yaml` on top (model settings win), then any command-line options (`--seed`, `--train_size`, `--dataset`).
-2. **Data:** `data.py` reads `data/processed/osact5_train.csv` and `_test.csv`.
-   - 10% of the training file becomes the **dev set** (always the same tweets).
-   - If `train_size` is 500 or 1000, it samples that many tweets with the same class balance. The sample changes with the seed.
+2. **Data:** `load_splits()` in `DataHandling/DataLoaders.py` reads `data/processed/osact5_train.csv`, `_val.csv` and `_test.csv`.
+   - The **val set** (20% of the original training data, made once by `data_prep.py`) is used for early stopping. It never changes between runs.
+   - If `train_size` is 500 or 1000, `run.py` samples that many tweets from train with the same class balance. The sample changes with the seed.
+   - `run.py` also reads `<name>_test.csv` for every `extra_test` dataset (L-HSAB).
 3. **Model:** the registry finds the class registered as `my_model` in `models/my_model.py`.
-4. **Training:** `trainer.py` trains with class weights, picks the epoch with the best dev macro-F1, and stops early when dev stops improving.
+4. **Training:** `trainer.py` trains with class weights, picks the epoch with the best val macro-F1, and stops early when val stops improving.
 5. **Testing:** the model is tested on the test set and on every `extra_test` dataset (L-HSAB).
 6. **Saving:** one row per test set is added to `results/tables/runs.csv`, full details go to `results/runs/<run>.json`, and the model goes to `results/checkpoints/<run>.pt`.
 
@@ -43,10 +44,11 @@ What happens when you run `python src/run.py --config configs/my_model.yaml`:
 
 | File | What it does | Do you edit it? |
 |---|---|---|
-| `src/data_prep.py` | Downloads and cleans the datasets into `data/processed/` | Only to add a dataset |
-| `src/preprocess.py` | Arabic text normalisation | Rarely |
+| `src/DataHandling/data_prep.py` | Downloads, cleans and splits the datasets into `data/processed/` | Only to add a dataset |
+| `src/DataHandling/preprocess.py` | Arabic text normalisation | Team decision only |
 | `src/run.py` | Train + test one model with one setting | No |
-| `src/data.py` | Train / dev / test splits and low-data subsets | No |
+| `src/DataHandling/DataLoaders.py` | `load_splits()` for train / val / test, plus `get_embedding()` and `get_loaders()` helpers | No |
+| `src/DataHandling/embeddings.py` | `build_vocab()`, AraVec matrix, `encode()` helpers your model can use | No |
 | `src/trainer.py` | Shared training loop | No |
 | `src/metrics.py` | Shared metrics | No |
 | `src/benchmark.py` | CPU latency, RAM and file size | No |
@@ -111,14 +113,13 @@ Anything you store on `self` in `build()` (vocabulary, tokenizer, embeddings) is
 | `dataset` | `osact5` | Training dataset |
 | `extra_test` | `[lhsab]` | Unseen datasets that are also tested |
 | `train_size` | `full` | `full`, `500`, `1000` or any number of tweets |
-| `dev_ratio` | `0.1` | Part of the training file kept for early stopping |
 | `seed` | `1` | Random seed (use 1, 2, 3) |
 | `batch_size` | `64` | Tweets per training step |
 | `epochs` | `20` | Maximum epochs |
 | `learning_rate` | `0.001` | AdamW learning rate |
 | `weight_decay` | `0.0` | AdamW weight decay |
 | `warmup_ratio` | `0.0` | Learning-rate warm-up (e.g. `0.1` for BERT models) |
-| `patience` | `3` | Epochs without dev improvement before stopping |
+| `patience` | `3` | Epochs without val improvement before stopping |
 | `class_weights` | `true` | Give the rare offensive class more weight in the loss |
 | `max_len` | `64` | Max tokens per tweet (use it in `encode()`) |
 
@@ -131,7 +132,7 @@ The run name is `<dataset>_<model>_<train_size>_seed<seed>`, e.g. `osact5_my_mod
 | File | Contents |
 |---|---|
 | `results/tables/runs.csv` | One row per test set: run, dataset, model, train size, seed, test set, macro-F1, offensive F1, accuracy, parameters, training seconds |
-| `results/runs/<run>.json` | Full config, per-epoch loss and dev macro-F1, confusion matrices |
+| `results/runs/<run>.json` | Full config, per-epoch loss and val macro-F1, confusion matrices |
 | `results/checkpoints/<run>.pt` | Saved model, used by `benchmark.py` |
 | `results/tables/efficiency.csv` | From `benchmark.py`: parameters, file size, RAM, median and p95 ms per tweet |
 | `results/tables/machine.txt` | The machine the timing ran on |
@@ -159,14 +160,14 @@ python src/benchmark.py results/checkpoints/osact5_*_full_seed1.pt
 | Error | Fix |
 |---|---|
 | `Unknown model '...'` | The name in the config must match `@register("...")`, and the file must be imported in `models/__init__.py` |
-| `FileNotFoundError: data/processed/...` | Run `python src/data_prep.py` first, from the repository root |
+| `FileNotFoundError: data/processed/...` | Run `python src/DataHandling/data_prep.py` first, from the repository root |
 | `NotImplementedError` | A TODO in your model file is not filled in yet |
 | Shape error in the loss | `forward()` must return logits of shape `[batch_size, 2]` |
 | `unexpected keyword argument` in `forward()` | The keys returned by `encode()` must match the argument names of `forward()` |
 
 ## 10. Team rules
 
-- Do not change `base.yaml`, `data.py`, `trainer.py` or `metrics.py` without telling the team, because every result depends on them.
+- Do not change `base.yaml`, `DataHandling/`, `trainer.py` or `metrics.py` without telling the team, because every result depends on them.
 - Use seeds 1, 2 and 3 for every setting.
 - Commit `results/tables/runs.csv` after your runs (if GitHub Desktop shows a conflict in it, keep both sets of rows). Checkpoints stay local.
 - Run `benchmark.py` for all models on the same machine, and commit `machine.txt` with the results.

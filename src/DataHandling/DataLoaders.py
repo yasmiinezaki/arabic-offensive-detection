@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 from torch.utils.data import DataLoader
 
-from Dataset.TweetsDataset import TweetDataset
+from DataHandling.TweetsDataset import TweetDataset
 from DataHandling.embeddings import embedding_matrix, load_embeddings, save_embeddings
 
 PROCESSED_PATH = "data/processed"

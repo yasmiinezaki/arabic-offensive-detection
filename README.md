@@ -15,7 +15,7 @@ arabic-offensive-detection/
 │   └── <model>.yaml       # one file per model (you create these)
 ├── data/
 │   ├── raw/               # original files (not committed)
-│   └── processed/         # <dataset>_train.csv / _test.csv with columns tweet,label (not committed)
+│   └── processed/         # <dataset>_{train,val,test}.csv with columns tweet,label,raw (not committed)
 ├── docs/                  # project plan, framework guide
 ├── embeddings/            # pretrained word vectors, e.g. AraVec (not committed)
 ├── notebooks/             # Colab / Kaggle notebooks
@@ -23,6 +23,7 @@ arabic-offensive-detection/
 ├── results/
 │   ├── tables/runs.csv    # one row per run, every model
 │   ├── tables/efficiency.csv
+│   ├── tables/data_stats.csv
 │   ├── runs/              # full details of each run (JSON)
 │   └── checkpoints/       # saved models (not committed)
 └── src/
@@ -31,14 +32,14 @@ arabic-offensive-detection/
     ├── DataHandling/
     │   ├── data_prep.py   # download + clean datasets -> data/processed/<name>_{train,val,test}.csv
     │   ├── preprocess.py  # Arabic text normalisation
-    │   ├── DataLoaders.py # train / val / test splits, embedding + DataLoader helpers
-    │   ├── embeddings.py  # vocabulary + AraVec embedding matrix (cached)
-    │   └── TweetsDataset.py
+    │   ├── DataLoaders.py # load train / val / test, low-data samples
+    │   └── embeddings.py  # vocabulary + AraVec embedding matrix
     ├── trainer.py         # the shared training loop (early stopping, class weights)
     ├── metrics.py         # macro-F1, offensive F1, accuracy, confusion matrix
     └── models/
         ├── __init__.py    # model registry
         ├── base.py        # BaseModel: the interface every model follows
+        ├── aravec_base.py # AraVecModel: shared vocabulary/AraVec code for GRU, BiLSTM, CNN-BiLSTM
         ├── template.py    # copy this to add a new model
         └── <model>.py     # your models (one file each)
 ```
@@ -55,7 +56,7 @@ pip install -r requirements.txt
 
 ## Data
 
-`src/DataHandling/data_prep.py` downloads the datasets from the Hugging Face Hub and writes each dataset to `data/processed/<name>_train.csv`, `_val.csv` and `_test.csv` with columns `tweet` and `label`. Test tweets that also appear in train are removed.
+`src/DataHandling/data_prep.py` downloads the datasets from the Hugging Face Hub and writes each dataset to `data/processed/<name>_train.csv`, `_val.csv` and `_test.csv` with columns `tweet`, `label` and `raw`. The Hub copies of OSACT 2020 / 2022 have no test labels, so the official dev split is our test set and 20% of train is our val set. Test tweets that also appear in any train or val file are removed. Sizes go to `results/tables/data_stats.csv`.
 
 | Name in code | Dataset | Role |
 |---|---|---|
@@ -63,7 +64,7 @@ pip install -r requirements.txt
 | `osact4` | OSACT 2020 | Second dataset |
 | `lhsab` | L-HSAB | Unseen-data test set (test only) |
 
-Datasets, embeddings and checkpoints are not committed.
+Datasets, embeddings and checkpoints are not committed. AraVec (Twitter CBOW 300, unigrams) goes in `embeddings/aravec/`; the real-run notebook downloads it.
 
 ## Running
 

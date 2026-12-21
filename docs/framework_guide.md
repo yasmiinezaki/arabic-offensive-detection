@@ -26,19 +26,24 @@ flowchart LR
     B --> O3["results/tables/efficiency.csv"]
 ```
 
-**Before the first run:** run `python src/DataHandling/data_prep.py` once. It creates `data/processed/<name>_train.csv`, `_val.csv` and `_test.csv` with two columns, `tweet` and `label` (1 = offensive, 0 = not offensive), for `osact5` and `osact4`, and `lhsab_test.csv` (test only).
+**Before the first run:** run `python src/DataHandling/data_prep.py` once (and again after any change to `preprocess.py`). It creates `data/processed/<name>_train.csv`, `_val.csv` and `_test.csv` for `osact5` and `osact4`, and `lhsab_test.csv` (test only). Columns: `tweet` (cleaned), `label` (1 = offensive, 0 = not offensive) and `raw` (the original text, used only by `benchmark.py`).
+
+- **Test set:** the Hugging Face copies of OSACT 2020 / 2022 have no test labels, so the **official dev split is our test set**.
+- **Val set:** 20% of the official train split (stratified), made once by `data_prep.py`.
+- Test tweets that also appear in any dataset's train or val file are removed, so every test set is unseen for every model.
+- The sizes and offensive share of every file go to `results/tables/data_stats.csv`.
 
 What happens when you run `python src/run.py --config configs/my_model.yaml`:
 
 1. **Config:** `run.py` reads `base.yaml`, then `my_model.yaml` on top (model settings win), then any command-line options (`--seed`, `--train_size`, `--dataset`).
 2. **Data:** `load_splits()` in `DataHandling/DataLoaders.py` reads `data/processed/osact5_train.csv`, `_val.csv` and `_test.csv`.
-   - The **val set** (20% of the original training data, made once by `data_prep.py`) is used for early stopping. It never changes between runs.
-   - If `train_size` is 500 or 1000, `run.py` samples that many tweets from train with the same class balance. The sample changes with the seed.
-   - `run.py` also reads `<name>_test.csv` for every `extra_test` dataset (L-HSAB).
+   - The **val set** is used for early stopping. In full-data runs it is the whole val file.
+   - If `train_size` is 500 or 1000, `limit_data()` samples that many tweets from train with the same class balance, and (with `val_size: auto`) a val sample of a quarter of that size, so a "500 tweets" run uses 500 + 125 labelled tweets. The samples change with the seed.
+   - It also reads `<name>_test.csv` for every `extra_test` dataset (L-HSAB).
 3. **Model:** the registry finds the class registered as `my_model` in `models/my_model.py`.
-4. **Training:** `trainer.py` trains with class weights, picks the epoch with the best val macro-F1, and stops early when val stops improving.
+4. **Training:** `build()` makes the vocabulary and network (timed as `setup_seconds`), then `trainer.py` trains with class weights, picks the epoch with the best val macro-F1, and stops early when val stops improving (timed as `train_seconds`).
 5. **Testing:** the model is tested on the test set and on every `extra_test` dataset (L-HSAB).
-6. **Saving:** one row per test set is added to `results/tables/runs.csv`, full details go to `results/runs/<run>.json`, and the model goes to `results/checkpoints/<run>.pt`.
+6. **Saving:** one row per test set is added to `results/tables/runs.csv`, full details (incl. split sizes, vocabulary size and OOV rates) go to `results/runs/<run>.json`, and the model goes to `results/checkpoints/<run>.pt`.
 
 ## 3. Where everything is
 
@@ -47,12 +52,13 @@ What happens when you run `python src/run.py --config configs/my_model.yaml`:
 | `src/DataHandling/data_prep.py` | Downloads, cleans and splits the datasets into `data/processed/` | Only to add a dataset |
 | `src/DataHandling/preprocess.py` | Arabic text normalisation | Team decision only |
 | `src/run.py` | Train + test one model with one setting | No |
-| `src/DataHandling/DataLoaders.py` | `load_splits()` for train / val / test, plus `get_embedding()` and `get_loaders()` helpers | No |
-| `src/DataHandling/embeddings.py` | `build_vocab()`, AraVec matrix, `encode()` helpers your model can use | No |
+| `src/DataHandling/DataLoaders.py` | `load_splits()` for train / val / test, `limit_data()` for low-data runs | No |
+| `src/DataHandling/embeddings.py` | `build_vocab()`, AraVec matrix, `encode()`, `unk_rate()` helpers | No |
 | `src/trainer.py` | Shared training loop | No |
 | `src/metrics.py` | Shared metrics | No |
 | `src/benchmark.py` | CPU latency, RAM and file size | No |
 | `src/models/base.py` | `BaseModel`, the interface all models follow | No |
+| `src/models/aravec_base.py` | `AraVecModel`: vocabulary, AraVec, encoding and OOV numbers for the word-level models | No |
 | `src/models/__init__.py` | Registry: list of all models | Add one import per new model |
 | `src/models/template.py` | Empty starting point for a new model | Copy it |
 | `src/models/<model>.py` | Your models, one file each | Yes |
@@ -62,7 +68,20 @@ What happens when you run `python src/run.py --config configs/my_model.yaml`:
 
 ## 4. The model interface
 
-Every model is a class that extends `BaseModel` and fills in two methods:
+**AraVec models (GRU, BiLSTM, CNN-BiLSTM)** extend `AraVecModel` and write only the network:
+
+```python
+@register("my_rnn")
+class MyRNN(AraVecModel):
+
+    def make_net(self, embeddings):
+        # embeddings: [vocab_size, 300] AraVec matrix, already matched to the vocabulary
+        return MyRNNNet(embeddings, self.cfg["hidden_size"], ...)
+```
+
+`AraVecModel` reads `embedding_path`, `embedding_dim`, `freeze_embeddings`, `min_word_count` and `aravec_top_n` from the config (see `configs/cnn_bilstm.yaml`). The vocabulary holds training words seen `min_word_count` times, training words AraVec knows, and the `aravec_top_n` most frequent AraVec words. See `src/models/cnn_bilstm.py` for a full example; use `pack_padded_sequence` in recurrent layers so padding does not change the output.
+
+**Any other model (e.g. MARBERT)** extends `BaseModel` and fills in two methods:
 
 ```python
 @register("my_model")               # the name used in configs: model: my_model
@@ -90,13 +109,15 @@ What your model can use from `BaseModel`:
 | `self.cfg` | All settings: `base.yaml` + your config + command-line options, e.g. `self.cfg["max_len"]` |
 | `self.device` | `"cuda"` on a GPU (Colab / Kaggle), otherwise `"cpu"`. The trainer moves tensors for you |
 | `self.net` | The network returned by `build()` |
+| `self.info` | A dict saved in the run JSON under `model_info`; put things like vocabulary size here |
+| `report(splits)` | Optional override: extra numbers per split for the run JSON (`AraVecModel` adds `<unk>` rates) |
 | `fit`, `predict`, `save`, `load`, `num_parameters` | Shared. Do not override them |
 
 Anything you store on `self` in `build()` (vocabulary, tokenizer, embeddings) is saved with the model, so `predict()` works after loading.
 
 ## 5. Adding a new model (4 steps)
 
-1. Copy `src/models/template.py` to `src/models/my_model.py` and change `@register("my_model")`.
+1. Copy `src/models/template.py` to `src/models/my_model.py` and change `@register("my_model")` (for an AraVec model, copy `cnn_bilstm.py` instead and change the network).
 2. Add it to the import line at the bottom of `src/models/__init__.py`:
    `from models import my_model`
 3. Copy `configs/template.yaml` to `configs/my_model.yaml` and set:
@@ -113,6 +134,7 @@ Anything you store on `self` in `build()` (vocabulary, tokenizer, embeddings) is
 | `dataset` | `osact5` | Training dataset |
 | `extra_test` | `[lhsab]` | Unseen datasets that are also tested |
 | `train_size` | `full` | `full`, `500`, `1000` or any number of tweets |
+| `val_size` | `auto` | Val tweets for early stopping: `auto` (all for full data, `train_size / 4` for low-data), `full` or a number |
 | `seed` | `1` | Random seed (use 1, 2, 3) |
 | `batch_size` | `64` | Tweets per training step |
 | `epochs` | `20` | Maximum epochs |
@@ -132,9 +154,9 @@ The run name is `<dataset>_<model>_<train_size>_seed<seed>`, e.g. `osact5_my_mod
 | File | Contents |
 |---|---|
 | `results/tables/runs.csv` | One row per test set: run, dataset, model, train size, seed, test set, macro-F1, offensive F1, accuracy, parameters, training seconds |
-| `results/runs/<run>.json` | Full config, per-epoch loss and val macro-F1, confusion matrices |
+| `results/runs/<run>.json` | Full config, split sizes, `model_info` (setup/training seconds, vocabulary size, OOV and `<unk>` rates), per-epoch loss and val macro-F1, confusion matrices |
 | `results/checkpoints/<run>.pt` | Saved model, used by `benchmark.py` |
-| `results/tables/efficiency.csv` | From `benchmark.py`: parameters, file size, RAM, median and p95 ms per tweet |
+| `results/tables/efficiency.csv` | From `benchmark.py`: parameters, file size, RAM after loading, peak RAM, median and p95 CPU ms per raw tweet (cleaning included, batch size 1), GPU tweets/s at batch size 64 |
 | `results/tables/machine.txt` | The machine the timing ran on |
 
 ## 8. Common commands
@@ -145,7 +167,7 @@ Run everything from the repository root.
 # full data, seed 1
 python src/run.py --config configs/my_model.yaml
 
-# low-data run
+# low-data run (val shrinks to 125 tweets automatically)
 python src/run.py --config configs/my_model.yaml --train_size 500 --seed 2
 
 # other training dataset

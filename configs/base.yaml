@@ -1,8 +1,8 @@
 # Settings shared by every model. A model config can override any of these.
-dataset: osact5          # training dataset: data/processed/<dataset>_train.csv / _test.csv
+dataset: osact5          # training dataset: data/processed/<dataset>_{train,val,test}.csv
 extra_test: [lhsab]      # unseen datasets to also test on (test split only)
 train_size: full         # full | 500 | 1000 | any number of tweets
-dev_ratio: 0.1           # part of the training file kept aside for early stopping
+val_size: auto           # auto | full | a number. auto = full val for full data, train_size / 4 for low-data runs
 seed: 1
 
 batch_size: 64
@@ -10,6 +10,6 @@ epochs: 20
 learning_rate: 0.001
 weight_decay: 0.0
 warmup_ratio: 0.0        # 0 = no learning-rate warm-up
-patience: 3              # stop after this many epochs with no dev macro-F1 gain
+patience: 3              # stop after this many epochs with no val macro-F1 gain
 class_weights: true      # weight the loss so the rare offensive class counts more
 max_len: 64              # max tokens per tweet

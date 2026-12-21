@@ -1,44 +1,46 @@
-"""Load the processed CSVs and turn them into embeddings and DataLoaders for the RNN models."""
-from pathlib import Path
-
+"""Load the processed CSVs written by data_prep.py and make the low-data samples."""
 import pandas as pd
-from torch.utils.data import DataLoader
-
-from DataHandling.TweetsDataset import TweetDataset
-from DataHandling.embeddings import embedding_matrix, load_embeddings, save_embeddings
+from sklearn.model_selection import train_test_split
 
 PROCESSED_PATH = "data/processed"
-CACHE = "embeddings/cache"
-EMBEDDING_DIM = 300
-EMBEDDING_PATH = "embeddings/aravec_twitter_cbow_300.mdl"
 
 
-def load_splits(dataset_name: str) -> dict:
-    """Read <dataset>_{train,val,test}.csv into a dict of DataFrames."""
-    splits = {}
-    for split in ("train", "val", "test"):
-        df = pd.read_csv(f"{PROCESSED_PATH}/{dataset_name}_{split}.csv")
-        df["tweet"] = df["tweet"].astype(str)
-        splits[split] = df
+def _read(path: str) -> pd.DataFrame:
+    df = pd.read_csv(path)
+    df["tweet"] = df["tweet"].fillna("").astype(str)
+    return df
+
+
+def load_splits(dataset_name: str, extra_test=()) -> dict:
+    """Read <dataset>_{train,val,test}.csv, plus <name>_test.csv for every extra_test dataset."""
+    splits = {split: _read(f"{PROCESSED_PATH}/{dataset_name}_{split}.csv")
+              for split in ("train", "val", "test")}
+    for name in extra_test or []:
+        splits[name] = _read(f"{PROCESSED_PATH}/{name}_test.csv")
     return splits
 
 
-def get_embedding(vocab: dict, dataset_name: str):
-    """Returns (embedding, oov_rate). Uses the saved copy if it was built from the same vocab."""
-    cache_dir = f"{CACHE}/{dataset_name}"
-    if (Path(cache_dir) / "embedding.npy").exists():
-        saved_vocab, embedding, oov_rate = load_embeddings(cache_dir)
-        if saved_vocab == vocab:
-            return embedding, oov_rate
-    embedding, oov_rate = embedding_matrix(vocab, EMBEDDING_PATH, EMBEDDING_DIM)
-    save_embeddings(vocab, embedding, oov_rate, cache_dir)
-    return embedding, oov_rate
+def sample(df: pd.DataFrame, size: int, seed: int) -> pd.DataFrame:
+    """A stratified sample of `size` tweets (same offensive share); the whole df if it is smaller."""
+    if size >= len(df):
+        return df
+    part, _ = train_test_split(df, train_size=size, stratify=df["label"], random_state=seed)
+    return part
 
 
-def get_loaders(splits: dict, vocab: dict, max_len: int, batch_size: int) -> dict:
-    """Returns train/val/test DataLoaders; only train is shuffled."""
-    loaders = {}
-    for split, df in splits.items():
-        loaders[split] = DataLoader(TweetDataset(df, vocab, max_len),
-                                    batch_size=batch_size, shuffle=(split == "train"))
-    return loaders
+def limit_data(splits: dict, train_size, val_size, seed: int) -> dict:
+    """Low-data runs: shrink train (and val) to the labelled-tweet budget.
+
+    train_size: "full" or a number of tweets.
+    val_size:   "full", a number, or "auto". "auto" keeps the full val set for full-data runs and
+                uses train_size / 4 for low-data runs (the same 80/20 ratio as the full data), so
+                a "500 tweets" run really uses 500 + 125 labelled tweets, not 500 + ~1,700.
+    """
+    splits = dict(splits)
+    if str(train_size) != "full":
+        splits["train"] = sample(splits["train"], int(train_size), seed)
+    if str(val_size) == "auto":
+        val_size = "full" if str(train_size) == "full" else max(1, round(int(train_size) / 4))
+    if str(val_size) != "full":
+        splits["val"] = sample(splits["val"], int(val_size), seed)
+    return splits

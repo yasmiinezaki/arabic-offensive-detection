@@ -21,4 +21,4 @@ def get(name):
 
 # Import every model file here so its @register runs, e.g.:
 # from models import my_model, another_model
-from models import cnn_bilstm  # noqa: E402,F401
+from models import bilstm, cnn_bilstm  # noqa: E402,F401

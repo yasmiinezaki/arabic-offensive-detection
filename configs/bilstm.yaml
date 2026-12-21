@@ -1,0 +1,12 @@
+model: bilstm
+
+# Same embedding settings as configs/cnn_bilstm.yaml, so M2 and M3 differ only in the network.
+embedding_path: embeddings/aravec/full_uni_cbow_300_twitter.mdl
+embedding_dim: 300
+freeze_embeddings: false
+min_word_count: 2        # training words seen fewer times get <unk>, unless AraVec knows them
+aravec_top_n: 50000      # also add the 50k most frequent AraVec words (helps low-data and L-HSAB)
+
+hidden_size: 128         # per direction, so the BiLSTM output has 256 features
+num_layers: 1            # the plan allows 1-2; try 2 on the val set if time allows
+dropout: 0.3             # before the output layer (and between LSTM layers if num_layers is 2)

@@ -23,4 +23,3 @@ results/checkpoints/*
 Thumbs.db
 .vscode/
 .idea/
-results/tables/data_stats.csv

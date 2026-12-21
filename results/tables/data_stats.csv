@@ -1,0 +1,8 @@
+dataset,split,size,offensive,not_offensive,offensive_%,avg_words
+lhsab,test,5742,2172,3570,37.83,12.3
+osact4,test,994,178,816,17.91,21.82
+osact4,train,5452,1097,4355,20.12,22.24
+osact4,val,1363,274,1089,20.1,21.74
+osact5,test,1264,403,861,31.88,15.28
+osact5,train,7100,2536,4564,35.72,15.6
+osact5,val,1775,634,1141,35.72,15.32

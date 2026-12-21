@@ -1,11 +1,14 @@
 model: cnn_bilstm
 
-embedding_path: embeddings/full_grams_cbow_300_twitter.mdl
+# AraVec Twitter CBOW 300, unigrams (we split tweets into single words, so the n-gram model's
+# extra phrases are never used). Download: see notebooks/cnn_bilstm_aravec_real.ipynb, step 4.
+embedding_path: embeddings/aravec/full_uni_cbow_300_twitter.mdl
 embedding_dim: 300
 freeze_embeddings: false
-min_word_count: 2
+min_word_count: 2        # training words seen fewer times get <unk>, unless AraVec knows them
+aravec_top_n: 50000      # also add the 50k most frequent AraVec words (helps low-data and L-HSAB)
 
 cnn_filters: 128
-cnn_kernel_size: 3
+cnn_kernel_size: 3       # odd number keeps the tweet length
 hidden_size: 128
 dropout: 0.3

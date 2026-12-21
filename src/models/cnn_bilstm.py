@@ -1,10 +1,10 @@
 """CNN-BiLSTM with AraVec embeddings."""
 import torch
 from torch import nn
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 
-from DataHandling.embeddings import build_vocab, embedding_matrix, encode
 from models import register
-from models.base import BaseModel
+from models.aravec_base import AraVecModel
 
 PAD = 0  # reserved word id for padding
 
@@ -19,23 +19,23 @@ class CNNBiLSTMNet(nn.Module):
         self.out = nn.Linear(2 * hidden, 2)
 
     def forward(self, x):                                   # x: [batch, words]
-        e = self.embedding(x)                               # [batch, words, emb_dim]
+        mask = x == PAD
+        lengths = (~mask).sum(1).cpu()
+        e = self.embedding(x)                               # [batch, words, emb_dim]; <pad> rows are 0
         c = torch.relu(self.conv(e.transpose(1, 2)))        # Conv1d wants [batch, channels, words]
-        h, _ = self.bilstm(c.transpose(1, 2))               # [batch, words, 2 * hidden]
-        h = h.masked_fill((x == PAD).unsqueeze(-1), -1e4)   # ignore padding in the max-pool
+        # Packing makes the BiLSTM skip padding, so a tweet gets the same output whether it is
+        # predicted alone (batch size 1, as in benchmark.py) or in a padded batch.
+        packed = pack_padded_sequence(c.transpose(1, 2), lengths,
+                                      batch_first=True, enforce_sorted=False)
+        h, _ = pad_packed_sequence(self.bilstm(packed)[0], batch_first=True, total_length=x.size(1))
+        h = h.masked_fill(mask.unsqueeze(-1), -1e4)         # ignore padding in the max-pool
         return self.out(self.dropout(h.max(dim=1).values))  # [batch, 2]
 
 
 @register("cnn_bilstm")
-class CNNBiLSTM(BaseModel):
+class CNNBiLSTM(AraVecModel):
 
-    def build(self, train_texts):
+    def make_net(self, embeddings):
         c = self.cfg
-        self.vocab = build_vocab(train_texts, c["min_word_count"])
-        matrix, oov_rate = embedding_matrix(self.vocab, c["embedding_path"], c["embedding_dim"], c["seed"])
-        print(f"  AraVec OOV rate: {oov_rate:.1%}")
-        return CNNBiLSTMNet(torch.tensor(matrix), c["freeze_embeddings"], c["cnn_filters"],
+        return CNNBiLSTMNet(embeddings, c["freeze_embeddings"], c["cnn_filters"],
                             c["cnn_kernel_size"], c["hidden_size"], c["dropout"])
-
-    def encode(self, texts):
-        return {"x": torch.tensor(encode(texts, self.vocab, self.cfg["max_len"]))}

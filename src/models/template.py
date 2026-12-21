@@ -7,6 +7,9 @@
 
 You only write the network, build() and encode(). Training, early stopping,
 testing, metrics, saving and timing are shared and the same for everyone.
+
+For an AraVec word-level model (GRU, BiLSTM ...), copy models/cnn_bilstm.py instead:
+it extends AraVecModel, which already does the vocabulary, AraVec and encoding.
 """
 import torch
 from torch import nn

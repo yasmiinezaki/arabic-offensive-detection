@@ -1,7 +1,15 @@
-"""Step 10: CPU latency, memory and size of saved models. Run ALL models on the same machine.
+"""Step 10: CPU latency, memory, size and GPU throughput of saved models.
+Run ALL models on the same machine.
 
 Example:
   python src/benchmark.py results/checkpoints/osact5_*_full_seed1.pt
+
+For each checkpoint (each in a fresh Python process, so memory numbers don't mix):
+  - median_ms / p95_ms: CPU time per tweet at batch size 1 (the real-time case), from the RAW
+    tweet text: cleaning (normalise) + encoding + model. --threads CPU threads (default 1).
+  - load_ram_mb:  extra process memory after loading the model
+  - peak_ram_mb:  highest process memory during loading + prediction, minus memory before loading
+  - gpu_tweets_per_s: tweets per second at batch size 64 on the GPU (empty without a GPU)
 
 Writes results/tables/efficiency.csv and results/tables/machine.txt
 """
@@ -13,6 +21,7 @@ import platform
 import statistics
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -20,38 +29,87 @@ import pandas as pd
 import psutil
 import torch
 
+from DataHandling.preprocess import normalise
 from models.base import BaseModel
 
 
 def machine_info():
+    gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "no GPU"
     return (f"{platform.platform()} | {platform.processor()} | "
             f"{psutil.cpu_count(logical=False)} cores | "
-            f"{psutil.virtual_memory().total / 1e9:.1f} GB RAM | torch {torch.__version__}")
+            f"{psutil.virtual_memory().total / 1e9:.1f} GB RAM | {gpu} | torch {torch.__version__}")
+
+
+class PeakMemory:
+    """Samples this process's memory (RSS) every 5 ms in a background thread and keeps the highest."""
+
+    def __init__(self):
+        self.proc, self.peak, self._stop = psutil.Process(), 0, threading.Event()
+        self._thread = threading.Thread(target=self._watch, daemon=True)
+
+    def _watch(self):
+        while not self._stop.is_set():
+            self.peak = max(self.peak, self.proc.memory_info().rss)
+            time.sleep(0.005)
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        self._thread.join()
+        self.peak = max(self.peak, self.proc.memory_info().rss)
+
+
+def gpu_throughput(model, tweets, batch_size=64, rounds=3):
+    """Tweets per second on the GPU at batch size 64 (cleaning not included)."""
+    if not torch.cuda.is_available():
+        return None
+    model.to("cuda")
+    texts = [normalise(t) for t in tweets]
+    model.predict(texts[:batch_size], batch_size)  # warm-up
+    torch.cuda.synchronize()
+    start = time.perf_counter()
+    for _ in range(rounds):
+        model.predict(texts, batch_size)
+    torch.cuda.synchronize()
+    speed = rounds * len(texts) / (time.perf_counter() - start)
+    model.to_cpu()
+    return round(speed, 1)
 
 
 def benchmark(path, tweets, warmup=50):
     proc = psutil.Process()
     ram_before = proc.memory_info().rss
-    model = BaseModel.load(path)                      # loaded on CPU
-
-    for t in tweets[:warmup]:
-        model.predict([t])
-    times = []
-    for t in tweets:                                  # one tweet at a time = real-time case
-        start = time.perf_counter()
-        model.predict([t])
-        times.append((time.perf_counter() - start) * 1000)
+    with PeakMemory() as peak:
+        model = BaseModel.load(path)                      # loaded on CPU
+        ram_loaded = proc.memory_info().rss
+        for t in tweets[:warmup]:
+            model.predict([normalise(t)])
+        times = []
+        for t in tweets:                                  # one raw tweet at a time = real-time case
+            start = time.perf_counter()
+            model.predict([normalise(t)])
+            times.append((time.perf_counter() - start) * 1000)
     times.sort()
-    ram_used = proc.memory_info().rss - ram_before   # model + one prediction, fresh process
     return {
         "checkpoint": Path(path).stem, "model": model.cfg["model"],
         "parameters": model.num_parameters(),
         "file_mb": round(os.path.getsize(path) / 1e6, 1),
-        "ram_mb": round(ram_used / 1e6, 1),
+        "load_ram_mb": round((ram_loaded - ram_before) / 1e6, 1),
+        "peak_ram_mb": round((peak.peak - ram_before) / 1e6, 1),
         "median_ms": round(statistics.median(times), 3),
         "p95_ms": round(times[int(0.95 * len(times)) - 1], 3),
         "tweets": len(times),
+        "gpu_tweets_per_s": gpu_throughput(model, tweets),
     }
+
+
+def load_tweets(dataset, n):
+    df = pd.read_csv(f"data/processed/{dataset}_test.csv")
+    column = "raw" if "raw" in df else "tweet"  # older processed files have no raw column
+    return df[column].fillna("").astype(str).tolist()[:n]
 
 
 def main():
@@ -65,11 +123,9 @@ def main():
 
     torch.set_num_threads(args.threads)
     if args.one:  # child process: time one checkpoint and print the result as JSON
-        tweets = pd.read_csv(f"data/processed/{args.dataset}_test.csv")["tweet"].astype(str).tolist()[: args.n]
-        print(json.dumps(benchmark(args.checkpoints[0], tweets)))
+        print(json.dumps(benchmark(args.checkpoints[0], load_tweets(args.dataset, args.n))))
         return
 
-    # Each model runs in its own fresh Python process so memory numbers don't mix.
     # Expand wildcards here too, because Windows terminals don't do it.
     paths = sorted({p for pattern in args.checkpoints for p in glob.glob(pattern)})
     rows = []

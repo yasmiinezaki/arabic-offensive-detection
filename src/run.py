@@ -25,6 +25,7 @@ import torch
 import yaml
 
 from DataHandling.DataLoaders import limit_data, load_splits
+from DataHandling.fingerprint import check_data
 import models
 from metrics import compute
 
@@ -64,6 +65,8 @@ def main():
     run_name = f"{cfg['recipe']}_{cfg['dataset']}_{cfg['model']}_{cfg['train_size']}_seed{cfg['seed']}"
     print(f"Run: {run_name}")
 
+    data_fingerprints = check_data(cfg["dataset"], cfg.get("extra_test"))  # same tweets for every model
+
     # low-data runs: stratified samples of train (and val), different per seed
     splits = load_splits(cfg["dataset"], cfg.get("extra_test"))
     splits = limit_data(splits, cfg["train_size"], cfg.get("val_size", "auto"), cfg["seed"])
@@ -80,7 +83,8 @@ def main():
     for folder in ("tables", "runs", "checkpoints"):
         (RESULTS / folder).mkdir(parents=True, exist_ok=True)
 
-    details = {"run": run_name, "config": cfg, "sizes": sizes, "train_seconds": train_seconds,
+    details = {"run": run_name, "config": cfg, "sizes": sizes, "data_fingerprints": data_fingerprints,
+               "train_seconds": train_seconds,
                "parameters": model.num_parameters(), "model_info": model.report(splits),
                "epochs": epoch_log, "scores": scores}
     with open(RESULTS / "runs" / f"{run_name}.json", "w", encoding="utf-8") as f:

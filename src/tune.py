@@ -3,7 +3,7 @@
   python src/tune.py --config configs/gru.yaml
 
 Test scores are never computed here, so they cannot influence the choice.
-Nothing is saved except one row per try in results/tables/tuning.csv.
+Nothing is saved except one row per try in results/tables/tuning.csv (with the recipe name).
 Afterwards, copy the winning values into the config and train the final models with run.py.
 """
 import argparse
@@ -42,7 +42,7 @@ def main():
         log = model.fit(splits["train"], splits["val"])
         best = max(log, key=lambda e: e["dev_macro_f1"])
         results.append((best["dev_macro_f1"], setting))
-        row = {"time": datetime.now().strftime("%Y-%m-%d %H:%M"), "model": cfg["model"],
+        row = {"time": datetime.now().strftime("%Y-%m-%d %H:%M"), "recipe": cfg["recipe"], "model": cfg["model"],
                "seed": cfg["seed"], "learning_rate": setting.get("learning_rate", cfg["learning_rate"]),
                "dropout": setting.get("dropout", cfg.get("dropout")),
                "val_macro_f1": best["dev_macro_f1"], "best_epoch": best["epoch"],

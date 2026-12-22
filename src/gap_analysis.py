@@ -22,9 +22,9 @@ import pandas as pd
 PREDICTIONS = Path("results/predictions")
 
 
-def load(model, dataset, train_dataset, train_size):
+def load(model, dataset, train_dataset, train_size, recipe):
     """All prediction files of one model: a list with one table per training seed."""
-    files = sorted(PREDICTIONS.glob(f"{train_dataset}_{model}_{train_size}_seed*__{dataset}.csv"))
+    files = sorted(PREDICTIONS.glob(f"{recipe}_{train_dataset}_{model}_{train_size}_seed*__{dataset}.csv"))
     if not files:
         raise SystemExit(f"No predictions for {model} on {dataset}: run src/robustness.py first")
     return [pd.read_csv(f) for f in files]
@@ -50,19 +50,20 @@ def main():
     ap.add_argument("--datasets", nargs="+", default=["osact5", "lhsab"])
     ap.add_argument("--train_dataset", default="osact5")
     ap.add_argument("--train_size", default="full")
+    ap.add_argument("--recipe", default="shared", help="only runs trained with this recipe")
     ap.add_argument("--rounds", type=int, default=1000)
     args = ap.parse_args()
 
     rows = []
     for dataset in args.datasets:
-        big = load(args.big, dataset, args.train_dataset, args.train_size)
+        big = load(args.big, dataset, args.train_dataset, args.train_size, args.recipe)
         n = len(big[0])
         # row 0 = the real test set, the other rows = bootstrap samples
         draws = np.vstack([np.arange(n), np.random.default_rng(1).integers(0, n, (args.rounds, n))])
         columns = [c for c in big[0].columns if c != "label"]
         big_f1 = {c: mean_f1(big, c, draws) for c in columns}
         for name in args.small:
-            small = load(name, dataset, args.train_dataset, args.train_size)
+            small = load(name, dataset, args.train_dataset, args.train_size, args.recipe)
             assert all(t["label"].equals(big[0]["label"]) for t in big + small), "different test tweets"
             small_f1 = {c: mean_f1(small, c, draws) for c in columns}
             clean_gap = big_f1["clean_0.0"] - small_f1["clean_0.0"]

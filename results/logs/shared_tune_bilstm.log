@@ -1,0 +1,41 @@
+=== 2026-12-22 22:28:44 tune bilstm (CPU)
+Try 1/4: {'learning_rate': 0.001, 'dropout': 0.25}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5509  dev macro-F1 0.7889
+  epoch 2: loss 0.3861  dev macro-F1 0.7729
+  epoch 3: loss 0.2622  dev macro-F1 0.7947
+  epoch 4: loss 0.1436  dev macro-F1 0.7926
+  epoch 5: loss 0.0644  dev macro-F1 0.777
+  epoch 6: loss 0.0297  dev macro-F1 0.7703
+  early stopping
+Try 2/4: {'learning_rate': 0.001, 'dropout': 0.5}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5677  dev macro-F1 0.7797
+  epoch 2: loss 0.4175  dev macro-F1 0.7847
+  epoch 3: loss 0.3038  dev macro-F1 0.7915
+  epoch 4: loss 0.1815  dev macro-F1 0.7852
+  epoch 5: loss 0.0968  dev macro-F1 0.7678
+  epoch 6: loss 0.0497  dev macro-F1 0.7766
+  early stopping
+Try 3/4: {'learning_rate': 0.003, 'dropout': 0.25}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5094  dev macro-F1 0.807
+  epoch 2: loss 0.3117  dev macro-F1 0.7817
+  epoch 3: loss 0.1326  dev macro-F1 0.788
+  epoch 4: loss 0.0452  dev macro-F1 0.7848
+  early stopping
+Try 4/4: {'learning_rate': 0.003, 'dropout': 0.5}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5275  dev macro-F1 0.8149
+  epoch 2: loss 0.3518  dev macro-F1 0.7933
+  epoch 3: loss 0.1792  dev macro-F1 0.7804
+  epoch 4: loss 0.0649  dev macro-F1 0.7847
+  early stopping
+
+Val macro-F1, best first:
+  0.8149  {'learning_rate': 0.003, 'dropout': 0.5}
+  0.807  {'learning_rate': 0.003, 'dropout': 0.25}
+  0.7947  {'learning_rate': 0.001, 'dropout': 0.25}
+  0.7915  {'learning_rate': 0.001, 'dropout': 0.5}
+Now put the first setting in configs/bilstm.yaml
+=== 2026-12-22 22:36:18 done

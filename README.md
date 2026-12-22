@@ -81,9 +81,9 @@ Run all commands from the repository root.
 python src/DataHandling/data_prep.py                               # once
 python src/run.py --config configs/my_model.yaml                   # full data, seed 1
 python src/run.py --config configs/my_model.yaml --seed 2           # other seeds
-python src/robustness.py "results/checkpoints/osact5_*_full_seed*.pt"  # disguised tweets
+python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"  # disguised tweets
 python src/gap_analysis.py                                         # MARBERT lead per trick
-python src/benchmark.py results/checkpoints/osact5_*_full_seed1.pt # timing, same machine for all
+python src/benchmark.py results/checkpoints/shared_osact5_*_full_seed1.pt # timing, same machine for all
 ```
 
 ## Team workflow

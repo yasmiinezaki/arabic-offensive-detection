@@ -1,7 +1,7 @@
 """Test saved models on disguised copies of the test tweets. No training.
 
 Example:
-  python src/robustness.py "results/checkpoints/osact5_*_full_seed*.pt"
+  python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"
 
 For each checkpoint and test set: scores on the clean tweets, then on every trick (src/disguise.py)
 at every share of changed words. Every model gets exactly the same disguised tweets.
@@ -58,7 +58,8 @@ def test_checkpoint(path, dataset, shares, seed):
         predictions[f"{trick}_{share}"] = pred
         scores = compute(labels, pred)
         scores.pop("confusion_matrix")
-        rows.append({"run": Path(path).stem, "model": model.cfg["model"], "train_seed": model.cfg["seed"],
+        rows.append({"run": Path(path).stem, "recipe": model.cfg.get("recipe", "prelim"),
+                     "model": model.cfg["model"], "train_seed": model.cfg["seed"],
                      "test_set": dataset, "trick": trick, "share": share, **scores,
                      "drop": round(rows[0]["macro_f1"] - scores["macro_f1"], 4) if rows else 0.0,
                      "words_changed": round(words_changed, 3),

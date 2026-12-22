@@ -2,7 +2,7 @@
 Run ALL models on the same machine.
 
 Example:
-  python src/benchmark.py results/checkpoints/osact5_*_full_seed1.pt
+  python src/benchmark.py results/checkpoints/shared_osact5_*_full_seed1.pt
 
 For each checkpoint (each in a fresh Python process, so memory numbers don't mix):
   - median_ms / p95_ms: CPU time per tweet at batch size 1 (the real-time case), from the RAW

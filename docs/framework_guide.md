@@ -149,11 +149,11 @@ Override any of these in your own config, e.g. `learning_rate: 2.0e-5` for a Tra
 
 ## 7. Outputs of a run
 
-The run name is `<dataset>_<model>_<train_size>_seed<seed>`, e.g. `osact5_my_model_500_seed2`.
+The run name is `<recipe>_<dataset>_<model>_<train_size>_seed<seed>`, e.g. `shared_osact5_my_model_full_seed2`. `recipe` comes from `configs/base.yaml`: `shared` is the training recipe all 4 models follow (`project_plan.md`, *Training recipe*); `prelim` marks the early BiLSTM runs made before it was agreed.
 
 | File | Contents |
 |---|---|
-| `results/tables/runs.csv` | One row per test set: run, dataset, model, train size, seed, test set, macro-F1, offensive F1, accuracy, parameters, training seconds |
+| `results/tables/runs.csv` | One row per test set: run, recipe, dataset, model, train size, seed, test set, macro-F1, offensive F1, accuracy, parameters, training seconds |
 | `results/runs/<run>.json` | Full config, split sizes, `model_info` (setup/training seconds, vocabulary size, OOV and `<unk>` rates), per-epoch loss and val macro-F1, confusion matrices |
 | `results/checkpoints/<run>.pt` | Saved model, used by `benchmark.py` |
 | `results/tables/efficiency.csv` | From `benchmark.py`: parameters, file size, RAM after loading, peak RAM, median and p95 CPU ms per raw tweet (cleaning included, batch size 1), GPU tweets/s at batch size 64 |
@@ -174,7 +174,7 @@ python src/run.py --config configs/my_model.yaml --train_size 500 --seed 2
 python src/run.py --config configs/my_model.yaml --dataset osact4
 
 # timing: all saved full-data models, on ONE machine, one CPU thread
-python src/benchmark.py results/checkpoints/osact5_*_full_seed1.pt
+python src/benchmark.py results/checkpoints/shared_osact5_*_full_seed1.pt
 ```
 
 ## 9. Troubleshooting

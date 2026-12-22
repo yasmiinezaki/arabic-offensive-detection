@@ -1,4 +1,7 @@
 # Settings shared by every model. A model config can override any of these.
+recipe: shared           # training recipe name, first part of every run name. `shared` = the recipe
+                         # in project_plan.md (Training recipe), used by all 4 models. Do not change it.
+                         # `prelim` marks the BiLSTM runs made before the recipe was agreed.
 dataset: osact5          # training dataset: data/processed/<dataset>_{train,val,test}.csv
 extra_test: [lhsab]      # unseen datasets to also test on (test split only)
 train_size: full         # full | 500 | 1000 | any number of tweets

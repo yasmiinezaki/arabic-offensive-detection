@@ -1,6 +1,7 @@
 {
-  "run": "osact4_bilstm_500_seed2",
+  "run": "prelim_osact4_bilstm_500_seed2",
   "config": {
+    "recipe": "prelim",
     "dataset": "osact4",
     "extra_test": [
       "lhsab"

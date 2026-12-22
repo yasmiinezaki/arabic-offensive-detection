@@ -180,7 +180,7 @@ python src/tune.py --config configs/marbert.yaml
 
 ### 5b. Final runs
 
-Before the new BiLSTM runs, delete its 6 old rows from `results/tables/runs.csv`: the ones whose `run` is `osact5_bilstm_full_seed1`, `seed2` or `seed3`. Otherwise old and new scores get mixed. The old `.json` and `.pt` files with these names are replaced automatically on the same computer.
+Every run name starts with the recipe (`recipe: shared` in `configs/base.yaml`), e.g. `shared_osact5_gru_full_seed1`. The BiLSTM runs made before the recipe was agreed are named `prelim_...` (column `recipe` = `prelim` in `runs.csv`), so old and new scores never mix. Use only `shared` rows in the report's main tables.
 
 First do one run and look at it:
 
@@ -234,7 +234,7 @@ python src/disguise.py
 Then test your saved models, for example:
 
 ```bash
-python src/robustness.py "results/checkpoints/osact5_gru_full_seed*.pt"
+python src/robustness.py "results/checkpoints/shared_osact5_gru_full_seed*.pt"
 ```
 
 - Each model is tested on OSACT 2022 and L-HSAB: clean, then 6 tricks x 2 amounts (20% and 50% of the words).
@@ -281,7 +281,7 @@ If some models are not ready yet, compare what you have: `python src/gap_analysi
 One person collects the **seed 1** `.pt` file of every model (for example through Google Drive) in `results/checkpoints/`. Then, on one computer with other programs closed:
 
 ```bash
-python src/benchmark.py "results/checkpoints/osact5_*_full_seed1.pt"
+python src/benchmark.py "results/checkpoints/shared_osact5_*_full_seed1.pt"
 ```
 
 Time all models in **one command**, because each run replaces `efficiency.csv`. Commit `efficiency.csv` and `machine.txt`.

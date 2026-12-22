@@ -9,6 +9,9 @@ Results:
   results/tables/runs.csv                        one row per run (all models together)
   results/runs/<run_name>.json                   full details, confusion matrices, epoch log
   results/checkpoints/<run_name>.pt              saved model (used by benchmark.py)
+
+Run name: <recipe>_<dataset>_<model>_<train_size>_seed<seed>, e.g. shared_osact5_bilstm_full_seed1.
+The recipe (configs/base.yaml) tells which training settings the run followed.
 """
 import argparse
 import json
@@ -58,7 +61,7 @@ def main():
     cfg = load_config(args.config, {"seed": args.seed, "train_size": args.train_size,
                                     "val_size": args.val_size, "dataset": args.dataset})
     set_seed(cfg["seed"])
-    run_name = f"{cfg['dataset']}_{cfg['model']}_{cfg['train_size']}_seed{cfg['seed']}"
+    run_name = f"{cfg['recipe']}_{cfg['dataset']}_{cfg['model']}_{cfg['train_size']}_seed{cfg['seed']}"
     print(f"Run: {run_name}")
 
     # low-data runs: stratified samples of train (and val), different per seed
@@ -84,7 +87,7 @@ def main():
         json.dump(details, f, indent=2, ensure_ascii=False)
     model.save(RESULTS / "checkpoints" / f"{run_name}.pt")
 
-    rows = [{"time": datetime.now().strftime("%Y-%m-%d %H:%M"), "run": run_name,
+    rows = [{"time": datetime.now().strftime("%Y-%m-%d %H:%M"), "run": run_name, "recipe": cfg["recipe"],
              "dataset": cfg["dataset"], "model": cfg["model"], "train_size": cfg["train_size"],
              "seed": cfg["seed"], "test_set": name, "macro_f1": s["macro_f1"],
              "offensive_f1": s["offensive_f1"], "accuracy": s["accuracy"],

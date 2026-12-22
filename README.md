@@ -1,6 +1,6 @@
 # Arabic Offensive Tweet Detection under Disguised Spelling
 
-Does MARBERT's accuracy lead over small sequence models (GRU, BiLSTM, CNN-BiLSTM with AraVec embeddings) survive when Arabic words are disguised by spelling tricks? We train on clean tweets, test every model on clean and disguised copies of the same tweets, and report macro-F1 together with CPU latency, memory and model size.
+Does MARBERT's accuracy lead over small sequence models (GRU, BiLSTM, CNN-BiLSTM with AraVec embeddings) survive when Arabic words are disguised by spelling tricks? We train on clean OSACT 2022 tweets and test every model on clean and disguised OSACT 2020 tweets; then we fine-tune each model on disguised OSACT 2020 training tweets (with a clean fine-tune as control) and test again. We report macro-F1 together with CPU latency, memory and model size.
 
 - Project plan: [docs/project_plan.md](docs/project_plan.md)
 - **Step-by-step instructions (data, training, testing): [docs/step_by_step.md](docs/step_by_step.md)**
@@ -27,13 +27,16 @@ arabic-offensive-detection/
 │   ├── tables/data_stats.csv
 │   ├── tables/robustness.csv   # scores on disguised tweets
 │   ├── tables/gap.csv          # MARBERT lead per trick
+│   ├── tables/recovery.csv     # gain after fine-tuning on disguised tweets
 │   ├── predictions/       # prediction for every test tweet (CSV)
 │   ├── runs/              # full details of each run (JSON)
 │   └── checkpoints/       # saved models (not committed)
 └── src/
     ├── run.py             # train + test ONE model  <- the script you run
     ├── disguise.py        # the spelling tricks
-    ├── robustness.py      # test saved models on disguised tweets (no training)
+    ├── robustness.py      # test saved models on clean and disguised tweets (no training)
+    ├── finetune.py        # flow 3: fine-tune saved models on disguised (or clean) OSACT 2020
+    ├── recovery.py        # flow 3: what fine-tuning won back, per model and trick
     ├── gap_analysis.py    # MARBERT lead per trick, with 95% ranges
     ├── benchmark.py       # CPU speed / memory / size of saved models
     ├── DataHandling/
@@ -81,8 +84,12 @@ Run all commands from the repository root.
 python src/DataHandling/data_prep.py                               # once
 python src/run.py --config configs/my_model.yaml                   # full data, seed 1
 python src/run.py --config configs/my_model.yaml --seed 2           # other seeds
-python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"  # disguised tweets
+python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"  # flows 1-2: clean + disguised tests
+python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt"   # flow 3: fine-tune on disguised OSACT 2020
+python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --clean  # flow 3 control
+python src/robustness.py "results/checkpoints/finetuned*_osact5_*_full_seed*.pt"    # flow 3 test
 python src/gap_analysis.py                                         # MARBERT lead per trick
+python src/recovery.py                                             # who recovers most after fine-tuning
 python src/benchmark.py results/checkpoints/shared_osact5_*_full_seed1.pt # timing, same machine for all
 ```
 

@@ -1,4 +1,4 @@
-"""Spelling tricks that people use to hide words from filters. Used by robustness.py.
+"""Spelling tricks that people use to hide words from filters. Used by robustness.py (testing) and finetune.py (training).
 
 Each trick makes ONE small change to a word. The tricks are applied to the RAW tweet, before normalise(),
 because that is what a real system would receive.
@@ -9,6 +9,9 @@ because that is what a real system would receive.
   swap        swap two neighbouring letters                                  حمار -> حامر
   space       put a space inside the word                                    كلب -> ك لب
   tatweel     stretch the word with ـ (sanity check: normalise() undoes it)   كلب -> كـلب
+
+Fine-tuning uses only TRAIN_TRICKS. digit and swap stay unseen, so the test can show whether a model learned
+to handle disguised words in general or only the tricks it was trained on.
 
 Try it:  python src/disguise.py
 """
@@ -57,7 +60,13 @@ TRICKS = {
 }
 
 
-def disguise(tweets, trick, share, seed=1):
+TRAIN_TRICKS = ["lookalike", "symbol", "space"]  # letter replacement and splitting: the most common types on Facebook
+TRAIN_SHARES = [0.2, 0.5]                        # the same amounts as in the test
+TEST_SEED = 1                                    # robustness.py; the training seeds must be different
+TRAIN_SEEDS = {"train": 101, "val": 102}         # finetune.py (OSACT 2020 train and val)
+
+
+def disguise(tweets, trick, share, seed=TEST_SEED):
     """Apply one trick to about `share` of the Arabic words in every tweet.
 
     Same tweets + trick + seed -> same output, so every model is tested on identical text. The words
@@ -82,6 +91,17 @@ def disguise(tweets, trick, share, seed=1):
         parts = _SKIP.split(_MARKS.sub("", tweet))
         out.append("".join(p if _SKIP.fullmatch(p) else _WORD.sub(change, p) for p in parts))
     return out, changed / max(1, total)
+
+
+def disguise_for_training(tweets, split):
+    """One disguised copy of every tweet of a "train" or "val" split: each tweet gets one of the TRAIN_TRICKS at one of the
+    TRAIN_SHARES, picked at random. Offensive and normal tweets are treated the same, otherwise a model could learn
+    that strange spelling means offensive. Same input -> same output, so every model is fine-tuned on identical text.
+    """
+    seed = TRAIN_SEEDS[split]
+    copies = [disguise(tweets, trick, share, seed)[0] for trick in TRAIN_TRICKS for share in TRAIN_SHARES]
+    rng = random.Random(f"{seed}-pick")
+    return [copies[int(rng.random() * len(copies))][i] for i in range(len(tweets))]
 
 
 if __name__ == "__main__":

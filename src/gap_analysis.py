@@ -11,7 +11,7 @@ It covers the choice of test tweets, not the choice of training seeds, so also r
 Example (after robustness.py):
   python src/gap_analysis.py --big marbert --small gru bilstm cnn_bilstm
 
-Writes results/tables/gap.csv
+Writes results/tables/gap.csv, or gap_<recipe>.csv for the fine-tuned models (--recipe finetuned or finetunedclean).
 """
 import argparse
 from pathlib import Path
@@ -47,7 +47,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--big", default="marbert")
     ap.add_argument("--small", nargs="+", default=["gru", "bilstm", "cnn_bilstm"])
-    ap.add_argument("--datasets", nargs="+", default=["osact5", "lhsab"])
+    ap.add_argument("--datasets", nargs="+", default=["osact4", "osact5", "lhsab"])
     ap.add_argument("--train_dataset", default="osact5")
     ap.add_argument("--train_size", default="full")
     ap.add_argument("--recipe", default="shared", help="only runs trained with this recipe")
@@ -79,7 +79,7 @@ def main():
                              "change": change[0], "change_low": low, "change_high": high,
                              "clear": bool(low > 0 or high < 0), "seeds_big": len(big), "seeds_small": len(small)})
     table = pd.DataFrame(rows).round(4)
-    out = Path("results/tables/gap.csv")
+    out = Path("results/tables/gap.csv" if args.recipe == "shared" else f"results/tables/gap_{args.recipe}.csv")
     out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(out, index=False)
     print(table[["test_set", "small_model", "trick", "share", "gap", "change", "change_low", "change_high",

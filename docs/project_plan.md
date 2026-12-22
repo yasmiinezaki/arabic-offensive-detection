@@ -5,7 +5,17 @@
 - **Title:** Does MARBERT keep its lead when offensive Arabic tweets are disguised? A comparison with small sequence models
 - **Main question:** Does MARBERT's accuracy advantage over small recurrent models survive when Arabic words are disguised by spelling tricks, and for which tricks does it shrink or reverse?
 - **Course option:** D3, a new comparison of at least 4 literature models on the same datasets, with at least 3 sequence models
-- **Aim:** train three small recurrent models and MARBERT on clean tweets, test all of them on clean and disguised copies of the same tweets, and compare accuracy, speed and memory
+- **Aim:** train three small recurrent models and MARBERT on clean tweets, test all of them on clean and disguised copies of the same tweets, then fine-tune them on disguised tweets and see which model recovers most; compare accuracy, speed and memory
+- **Three flows** (every model, 3 seeds each). Training is always on OSACT 2022 first; the main test set is OSACT 2020, which no model saw in clean training:
+
+  | Flow | Training | Test (OSACT 2020 test split) |
+  |---|---|---|
+  | 1 | clean OSACT 2022 | clean tweets |
+  | 2 | clean OSACT 2022, no extra training | disguised tweets |
+  | 3 | clean OSACT 2022, then fine-tuned on **disguised** OSACT 2020 train | the same disguised tweets as flow 2 |
+  | 3, control | clean OSACT 2022, then fine-tuned on **clean** OSACT 2020 train | the same tweets |
+
+  The control is needed because fine-tuning also teaches OSACT 2020 itself (its topics, 20% offensive instead of 35%). The effect of the disguises = flow 3 minus the control.
 
 ## 2. Motivation
 
@@ -51,6 +61,7 @@
 
 - To our knowledge, no published study applies the same spelling disguises to both word-embedding recurrent models and MARBERT on the same Arabic offensive tweets and reports the gap for each disguise type.
 - The closest Arabic work [21] attacks a Transformer with recurrent layers on top, not a separate small recurrent model.
+- Training on disguised text is not new by itself: [21] fine-tuned MARBERTv2 + BiGRU on attacked tweets (offensive macro-F1 87 to 88). To our knowledge, no study compares how much MARBERT and small recurrent models each recover after fine-tuning on disguised tweets, per trick, including tricks not seen in fine-tuning.
 - No study we found measures CPU speed, memory and model size next to accuracy on disguised Arabic text. The closest cost benchmark [4] uses clean text and only estimates energy.
 
 Numbers in brackets refer to the reference list in Section 12.
@@ -61,24 +72,25 @@ Numbers in brackets refer to the reference list in Section 12.
 
 - **RQ1 (main):** Does MARBERT's lead over the small recurrent models survive disguised spelling, and for which tricks does it shrink or reverse?
 - **RQ2:** Why? How does each trick change what the models see: more unknown words (`<unk>`) for the recurrent models, more word pieces for MARBERT?
-- **RQ3:** Does the same pattern appear on L-HSAB, a dataset none of the models was trained on?
+- **RQ3:** Does the same pattern appear on OSACT 2022 (the training dataset) and on L-HSAB, a dataset none of the models was trained on?
   - L-HSAB is mostly Levantine, while OSACT is mostly Gulf and Egyptian, so this is a change of dataset *and* dialect together. We report it as one combined shift.
-- **RQ4:** What does MARBERT's accuracy cost in CPU time, memory and size, and is it worth it on disguised text?
+- **RQ4:** After fine-tuning on disguised tweets (flow 3), which model recovers most, beyond what fine-tuning on clean tweets of the same dataset gives (the control)? Does the recovery carry over to tricks not used in fine-tuning (digit, swap)?
+- **RQ5:** What does MARBERT's accuracy cost in CPU time, memory and size, and is it worth it on disguised text?
 
 ## 5. Scope
 
 - Task: binary classification, **offensive** vs **not offensive**.
 - Dialect is not used as a feature, a data split or a reported result.
 - Hate-speech and fine-grained labels are not part of the main task.
-- Models are trained on clean tweets only. Training on disguised tweets is future work.
+- Models are first trained on clean OSACT 2022 tweets. Flow 3 fine-tunes them on disguised OSACT 2020 tweets (and the control on clean ones); there is no other training on disguised text.
 - Training with only 500 or 1,000 tweets is no longer a research question. The BiLSTM runs already finished for it used older training settings. They stay in the repo as extra results and are not compared with the new runs.
 
 ## 6. Datasets
 
 | Dataset | Size | Labels | Role |
 |---|---|---|---|
-| [OSACT 2022 (OSACT5)](https://aclanthology.org/2022.osact-1.20) | 12,698 tweets, official 70/10/20 split | offensive ~35%, hate speech ~11% | Main dataset |
-| [OSACT 2020 (OSACT4)](https://lrec2020.lrec-conf.org/media/proceedings/Workshops/Books/OSACT2020book.pdf) | 10,000 tweets, official 70/10/20 split | offensive ~20%, hate speech ~5% | Optional extra test set |
+| [OSACT 2022 (OSACT5)](https://aclanthology.org/2022.osact-1.20) | 12,698 tweets, official 70/10/20 split | offensive ~35%, hate speech ~11% | Clean training of all models; second test set |
+| [OSACT 2020 (OSACT4)](https://lrec2020.lrec-conf.org/media/proceedings/Workshops/Books/OSACT2020book.pdf) | 10,000 tweets, official 70/10/20 split | offensive ~20%, hate speech ~5% | Main test set; its train and val splits are used for fine-tuning in flow 3 |
 | [L-HSAB](https://aclanthology.org/W19-3512/) | 5,846 tweets | normal 3,650 / abusive 1,728 / hate 468 | Unseen-data test set |
 
 - All three datasets are released with tweet text. We use the copies on the Hugging Face Hub (`arbml/osact5_hatespeech`, `arbml/OSACT4_hatespeech`, `arbml/L_HSAB`).
@@ -113,6 +125,11 @@ Numbers in brackets refer to the reference list in Section 12.
   - drop in macro-F1 from clean to disguised tweets, per model and trick
   - gap (MARBERT minus small model) and its change from clean to disguised tweets, with a 95% range from a paired bootstrap over the test tweets
   - share of tweets that still differ after text cleaning, `<unk>` rate (M1-M3) and word pieces per tweet (M4)
+- **Fine-tuning metrics (flow 3):**
+  - gain = macro-F1 after fine-tuning on disguised tweets minus before, per model and trick
+  - control gain = the same for the fine-tune on clean tweets; effect of the disguises = gain minus control gain, with a 95% range
+  - effect for tricks used in fine-tuning (look-alike, dot, space) vs. unseen tricks (number, swap)
+  - change on clean tweets (does fine-tuning hurt normal spelling?) and MARBERT's effect minus each small model's
 - **Cost metrics:**
   - number of parameters and model file size (MB)
   - CPU latency per tweet, batch size 1 (the real-time case)
@@ -131,7 +148,9 @@ The step numbers are also used in the code comments.
 2. **Download** the three datasets from the Hugging Face Hub.
 3. **Splits and duplicate checks.** Map labels to offensive / not offensive, make the train / val / test splits described in Section 6, remove duplicates and test tweets seen in any train or val split (including across datasets), and save size and class-share statistics.
 4. **Text normalisation**, the same for all models: remove diacritics and tatweel; unify alef, ya and ta marbuta forms; replace URLs and mentions with `URL` and `@USER`; reduce letters repeated 3+ times to 2; remove Latin words and digits; split hashtags into words; keep punctuation and emojis as separate tokens.
-5. **Disguised test copies** (`src/disguise.py`). Each trick makes one small change to a word in the **raw** tweet, before cleaning. Words are chosen at random, 20% or 50% of the Arabic words with 3+ letters. Every model gets identical text.
+5. **Disguised copies** (`src/disguise.py`). Each trick makes one small change to a word in the **raw** tweet, before cleaning. Words are chosen at random, 20% or 50% of the Arabic words with 3+ letters. Every model gets identical text, checked by fingerprints (`data/disguised_fingerprints.json`).
+   - **Test copies:** every test tweet with every trick and amount (disguise seed 1).
+   - **Fine-tuning copies (flow 3):** one copy of every OSACT 2020 train and val tweet, offensive and normal alike (otherwise "strange spelling" would mean "offensive"), each with one of 3 tricks (look-alike, dot, space) at 20% or 50%, picked at random (other seeds than the test). These are the most documented types: replacement 41% and splitting 30% of Arabic disguises [17]. Number and swap are kept out of fine-tuning, to test whether the recovery carries over to unseen tricks.
 
    | Trick | Example | After our cleaning |
    |---|---|---|
@@ -145,9 +164,10 @@ The step numbers are also used in the code comments.
 6. **Vocabulary and AraVec** (M1-M3). The vocabulary contains training words seen at least twice, training words that AraVec knows, and the 50,000 most frequent AraVec words, so that words missing from the training set or used only in another dialect are not all unknown.
 7. **Models** M1-M4 (and optionally M5), all using the same splits and preprocessing.
 8. **Training.** Choose the learning rate and dropout on the val set, then train each model on the full OSACT 2022 training set, clean tweets, seeds 1, 2, 3: 4 models x 3 seeds = 12 runs. All settings are in *Training recipe* below.
-9. **Testing** on OSACT 2022 and L-HSAB: clean tweets (`src/run.py`), then the disguised copies (`src/robustness.py`). No retraining.
-10. **Efficiency benchmark** on one machine: size, CPU latency per tweet (batch size 1, one thread), peak memory, GPU throughput (batch size 64).
-11. **Gap analysis and report** (`src/gap_analysis.py`): answer RQ1-RQ4 with tables and plots.
+9. **Flows 1 and 2, testing** on OSACT 2020 (main), OSACT 2022 and L-HSAB: clean tweets, then the disguised copies (`src/robustness.py`). No retraining.
+10. **Flow 3, fine-tuning** (`src/finetune.py`). Each of the 12 clean models is trained further on the disguised OSACT 2020 train copies, with the best epoch picked on the disguised OSACT 2020 val copies (12 runs), and, as the control, on the clean OSACT 2020 train tweets (12 runs). Settings: *Fine-tuning settings* below. Then the same test as step 9, on the same tweets.
+11. **Efficiency benchmark** on one machine: size, CPU latency per tweet (batch size 1, one thread), peak memory, GPU throughput (batch size 64).
+12. **Gap analysis and report** (`src/gap_analysis.py` for flows 1-2, `src/recovery.py` for flow 3): answer RQ1-RQ5 with tables and plots.
 
 The commands for every step are in [step_by_step.md](step_by_step.md).
 
@@ -196,6 +216,10 @@ The settings follow published work, mainly the closest benchmark [4], which also
 
 MARBERT's authors [14] fine-tuned with a much smaller learning rate (0.000002) for 25 epochs. We do not follow this because it needs about 5 times more training, and we state it in the report.
 
+### Fine-tuning settings (flow 3)
+
+Our choice, the same for every model: each model continues with **its own locked settings** from the clean training (learning rate, dropout, batch size, epochs, patience, warm-up for MARBERT) and starts from its clean weights. So the only things that change are the tweets and their spelling. The small models keep their vocabulary: a disguised word they never saw stays `<unk>`, as it would in real use. Every model is fine-tuned on the same tweets, 3 seeds, 2 versions (disguised, clean control): 4 x 3 x 2 = 24 runs.
+
 ## 10. Possible outcomes
 
 | Outcome | What we would see | What it would mean |
@@ -206,6 +230,7 @@ MARBERT's authors [14] fine-tuned with a much smaller learning rate (0.000002) f
 | Depends on the trick | Gap moves differently per trick | The type of disguise matters more than the model family |
 
 - Every outcome answers RQ1. We always report the raw scores next to the gap, because a gap can also shrink when all models fail.
+- **Flow 3 (RQ4), our guess, not a result:** the small models have a fixed vocabulary, so many disguised words stay `<unk>` even after fine-tuning; MARBERT can learn the new word pieces and may recover more. If the small models recover as much, cheap fine-tuning on disguised text would be enough to close the gap. If the recovery is only on the tricks seen in fine-tuning, the models memorised the tricks rather than learning to read disguised words.
 - The English attacks in [18] search for the most harmful change. Ours are random, so smaller drops are expected.
 
 ## 11. Risks and mitigation
@@ -218,8 +243,11 @@ MARBERT's authors [14] fine-tuned with a much smaller learning rate (0.000002) f
 | The number trick only fits words with certain letters, so it changes fewer words | Report the share of words really changed for every trick |
 | Words missing from AraVec | Add training words AraVec knows and the 50k most frequent AraVec words to the vocabulary; random initialisation for the rest; report OOV and `<unk>` rates |
 | Unfair speed comparison | Same machine, one CPU thread, warm-up runs, median and p95 over 1,000 tweets, cleaning included for every model |
-| Limited GPU time | MARBERT fine-tuning on 7,100 tweets fits within free Colab/Kaggle limits |
+| Limited GPU time | MARBERT fine-tuning on 7,100 tweets, then 6 short fine-tunes on 5,452 tweets, fits within free Colab/Kaggle limits |
 | Overlapping tweets between datasets | Duplicate check in Step 3 (Section 9) |
+| Fine-tuning gain comes from seeing OSACT 2020, not from the disguises | Control fine-tune on clean OSACT 2020; report the effect = disguised minus control |
+| Fine-tuning on the test tweets by mistake | Fine-tuning uses only OSACT 2020 train and val; test tweets that appear in any train or val split were removed in Step 3 |
+| Models learn the exact tricks of the test | Number and swap are never used in fine-tuning; fine-tuning copies use other random seeds than the test copies |
 
 ## 12. References
 

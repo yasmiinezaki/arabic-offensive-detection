@@ -3,6 +3,7 @@
 A fingerprint is a code computed from a whole file: every tweet, every label and their order.
 If one letter differs, the fingerprint differs. The team's fingerprints are in data/fingerprints.json;
 run.py and tune.py stop if a computer's files do not match them.
+The disguised tweets are checked in the same way (data/disguised_fingerprints.json) by finetune.py and robustness.py.
 
   python src/DataHandling/fingerprint.py            compare this computer's files with the team's
   python src/DataHandling/fingerprint.py --create   replace the team's fingerprints (team decision only)
@@ -16,6 +17,7 @@ import pandas as pd
 
 PROCESSED = Path("data/processed")
 REFERENCE = Path("data/fingerprints.json")
+DISGUISED = Path("data/disguised_fingerprints.json")
 
 
 def fingerprint(path) -> dict:
@@ -42,6 +44,18 @@ def check_data(dataset: str, extra_test=()) -> dict:
                          "If it still differs, tell the team before training.")
     print("  data check: identical to the team's tweets (" + ", ".join(names) + ")")
     return {name: f["sha256"] for name, f in mine.items()}
+
+
+def check_disguised(name: str, tweets: list) -> str:
+    """Stop unless these disguised tweets are identical to the team's. Returns their fingerprint."""
+    if not DISGUISED.exists():
+        raise SystemExit(f"{DISGUISED} is missing: pull the latest code")
+    code = hashlib.sha256(json.dumps(tweets, ensure_ascii=True).encode()).hexdigest()
+    if code != json.loads(DISGUISED.read_text(encoding="utf-8")).get(name):
+        raise SystemExit(f"STOP: the disguised tweets {name} differ from the team's. Pull the latest code; "
+                         "if it still differs, tell the team before going on.")
+    print(f"  disguise check: identical to the team's tweets ({name})")
+    return code
 
 
 def main():

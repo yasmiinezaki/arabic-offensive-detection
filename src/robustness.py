@@ -1,5 +1,7 @@
 """Test saved models on disguised copies of the test tweets. No training.
 
+Works for the models trained on clean tweets (run.py) and for the fine-tuned ones (finetune.py).
+
 Example:
   python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"
 
@@ -19,13 +21,15 @@ import pandas as pd
 import torch
 
 from DataHandling.embeddings import unk_rate
+from DataHandling.fingerprint import check_disguised
 from DataHandling.preprocess import normalise
-from disguise import TRICKS, disguise
+from disguise import TEST_SEED, TRICKS, disguise
 from metrics import compute
 from models.base import BaseModel
 
 TABLE = Path("results/tables/robustness.csv")
 PREDICTIONS = Path("results/predictions")
+SHARES = [0.2, 0.5]
 
 
 def token_stats(model, texts):
@@ -51,6 +55,10 @@ def test_checkpoint(path, dataset, shares, seed):
         for share in shares:
             tweets, words_changed = disguise(raw, trick, share, seed)
             versions.append((trick, share, [normalise(t) for t in tweets], words_changed))
+    if shares == SHARES and seed == TEST_SEED:  # the team's test: make sure the tweets are the team's too
+        check_disguised(f"{dataset}_test", [texts for _, _, texts, _ in versions])
+    else:
+        print("  other shares or seed than the team's: do not mix these scores with the report's")
 
     rows, predictions = [], {"label": labels}
     for trick, share, texts, words_changed in versions:
@@ -76,9 +84,9 @@ def test_checkpoint(path, dataset, shares, seed):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("checkpoints", nargs="+")
-    ap.add_argument("--datasets", nargs="+", default=["osact5", "lhsab"])
-    ap.add_argument("--shares", nargs="+", type=float, default=[0.2, 0.5])
-    ap.add_argument("--seed", type=int, default=1, help="seed of the disguises: keep it the same for all models")
+    ap.add_argument("--datasets", nargs="+", default=["osact4", "osact5", "lhsab"])
+    ap.add_argument("--shares", nargs="+", type=float, default=SHARES)
+    ap.add_argument("--seed", type=int, default=TEST_SEED, help="seed of the disguises: keep it the same for all models")
     args = ap.parse_args()
 
     # Expand wildcards here too, because Windows terminals don't do it.

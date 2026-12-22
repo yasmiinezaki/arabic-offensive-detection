@@ -2,28 +2,41 @@
 
 Follow the steps in order. The reasons behind them are in [project_plan.md](project_plan.md).
 
+Every model goes through 3 flows. All of them start from the same clean training on OSACT 2022 (step 5):
+
+| Flow | Training | Main test: OSACT 2020 test split |
+|---|---|---|
+| 1 | clean OSACT 2022 | clean tweets |
+| 2 | the same model, no extra training | disguised tweets |
+| 3 | the same model, fine-tuned on disguised OSACT 2020 train | the same disguised tweets |
+| 3, control | the same model, fine-tuned on clean OSACT 2020 train | the same tweets |
+
+OSACT 2022 and L-HSAB are tested too, with the same commands.
+
 ```mermaid
 flowchart TD
     A["1. Set up"] --> B["2. Process the data<br/>data_prep.py"]
     B --> C["3. Get AraVec"]
     C --> D["4. Write GRU and MARBERT"]
     D --> E["5. Tune, then train on CLEAN tweets<br/>tune.py, then run.py: 4 models x 3 seeds"]
-    E --> F["6. Test on DISGUISED tweets<br/>robustness.py, no training"]
-    F --> G["7. MARBERT's lead per trick<br/>gap_analysis.py"]
-    E --> H["8. Speed, memory, size<br/>benchmark.py"]
+    E --> F["6. Flows 1 and 2: test on clean and DISGUISED tweets<br/>robustness.py, no training"]
+    F --> I["7. Flow 3: fine-tune on disguised OSACT 2020<br/>and on clean OSACT 2020 (control)<br/>finetune.py, then robustness.py"]
+    F --> G["8. MARBERT's lead per trick<br/>gap_analysis.py"]
+    I --> J["9. Who recovers most<br/>recovery.py"]
+    E --> H["10. Speed, memory, size<br/>benchmark.py"]
 ```
 
 | Part | Status on 22 December |
 |---|---|
 | Data code | Done |
 | Training recipe | Agreed ([project_plan.md](project_plan.md), Section 9). The files in `configs/` follow it |
-| BiLSTM | Done: tuned, 3 final runs and step 6 (results in [report/findings.md](../report/findings.md)) |
-| GRU | Done: code in `src/models/gru.py`, tuned, 3 final runs and step 6 |
-| CNN-BiLSTM | Code done, not trained |
+| BiLSTM | Done: tuned, 3 final runs and step 6 (results in [report/findings.md](../report/findings.md)). Run step 6 again to add the OSACT 2020 test, then step 7 |
+| GRU | Done: code in `src/models/gru.py`, tuned, 3 final runs and step 6. Run step 6 again to add the OSACT 2020 test, then step 7 |
+| CNN-BiLSTM | Trained on clean tweets (step 5). Flows 2 and 3: `notebooks/cnn_bilstm_aravec_disguised.ipynb` |
 | MARBERT | Config done, model code not written yet |
-| Steps 6 and 7 | **Wait** until the clean runs of all 4 models are finished |
+| Steps 6 and 7 | Scripts ready. Run them for a model as soon as its 3 clean runs are done |
 
-**Whoever trains a model also runs step 6 for it, on the same computer.** The saved models (`.pt` files) are too big for GitHub, so do not delete them.
+**Whoever trains a model also runs steps 6 and 7 for it, on the same computer.** The saved models (`.pt` files) are too big for GitHub, so do not delete them.
 
 ## 1. Set up
 
@@ -75,7 +88,7 @@ The sizes, for the report (also in `results/tables/data_stats.csv`):
 | osact4 | 5,452 | 1,363 | 994 |
 | lhsab | - | - | 5,742 |
 
-Do not disguise anything here. The `raw` column is used for that later, in step 6.
+Do not disguise anything here. The `raw` column is used for that later, in steps 6 and 7.
 
 ## 3. Get AraVec (not needed for MARBERT)
 
@@ -230,9 +243,7 @@ python src/run.py --config configs/marbert.yaml --seed 3
 
 **Commit** `results/tables/runs.csv` and `results/runs/*.json`. On Kaggle, first run `zip -r results.zip results` and download it before the session ends, because it holds the saved models.
 
-## 6. Test on disguised tweets (no training)
-
-**Wait until the clean runs of all 4 models are finished.** The scripts for steps 6 and 7 are added to the repo after that.
+## 6. Flows 1 and 2: test on clean and disguised tweets (no training)
 
 See what the tricks look like:
 
@@ -240,19 +251,37 @@ See what the tricks look like:
 python src/disguise.py
 ```
 
-Then test your saved models, for example:
+Then test your 3 saved clean models, for example:
 
 ```bash
 python src/robustness.py "results/checkpoints/shared_osact5_gru_full_seed*.pt"
 ```
 
-- Each model is tested on OSACT 2022 and L-HSAB: clean, then 6 tricks x 2 amounts (20% and 50% of the words).
-- Do not change `--seed` or `--shares`. Everyone needs identical disguised tweets.
+- Each model is tested on OSACT 2020 (main), OSACT 2022 and L-HSAB: clean (flow 1), then 6 tricks x 2 amounts, 20% and 50% of the words (flow 2).
+- Do not change `--seed` or `--shares`. Everyone needs identical disguised tweets; the script checks them against `data/disguised_fingerprints.json` and stops if they differ.
 
 **Check:**
-- The `clean` score is the same as in `runs.csv` (tiny differences between GPU and CPU are fine).
+- The OSACT 2022 `clean` score is the same as in `runs.csv` (tiny differences between GPU and CPU are fine).
 - `tatweel` gives exactly the clean score, because our cleaning removes it.
 - `words_changed` is lower for `digit` and `lookalike`, because not every word has a letter they can change. Mention this in the report.
+
+## 7. Flow 3: fine-tune on OSACT 2020, then test again
+
+Two fine-tunes for each of your 3 clean models, then the same test as step 6:
+
+```bash
+python src/finetune.py "results/checkpoints/shared_osact5_gru_full_seed*.pt"           # disguised OSACT 2020
+python src/finetune.py "results/checkpoints/shared_osact5_gru_full_seed*.pt" --clean   # control: clean OSACT 2020
+python src/robustness.py "results/checkpoints/finetuned*_osact5_gru_full_seed*.pt"
+```
+
+What `finetune.py` does:
+- Starts from the clean model and trains on one disguised copy of every OSACT 2020 training tweet, offensive and normal alike. Each tweet gets one of 3 tricks (look-alike, dot, space) at 20% or 50% of its words. Digit and swap are never used here, so the test shows whether the model also handles tricks it never saw.
+- Uses the model's own locked settings (same learning rate, dropout, epochs, patience). The best epoch is chosen on disguised copies of the OSACT 2020 val tweets. Test tweets are never used.
+- `--clean` does the same on the clean OSACT 2020 tweets. It is needed because the fine-tune also teaches OSACT 2020 itself; the disguises' own effect = disguised fine-tune minus clean fine-tune.
+- Saves `finetuned_osact5_<model>_full_seed<seed>.pt` and `finetunedclean_...`. The clean models are not changed. Running it again skips finished runs.
+
+On Kaggle, the CNN-BiLSTM does steps 6 and 7 in `notebooks/cnn_bilstm_aravec_disguised.ipynb` (add the first notebook's output as an input). For the other models, copy its steps 4 to 9 and change `MODEL`.
 
 **On Kaggle, download everything before the session ends:**
 
@@ -260,11 +289,11 @@ python src/robustness.py "results/checkpoints/shared_osact5_gru_full_seed*.pt"
 zip -r results.zip results
 ```
 
-This includes the saved models, so the MARBERT zip will be large. If it is too large, keep only seed 1 of the `.pt` files, which step 8 needs.
+This includes the saved models, so the MARBERT zip will be large (9 models of about 650 MB). If it is too large, keep only seed 1 of the clean `.pt` files, which step 10 needs.
 
 **Commit** `results/tables/runs.csv`, `results/tables/robustness.csv`, `results/runs/*.json` and `results/predictions/*.csv`. If GitHub Desktop shows a conflict in one of the tables, keep both sets of rows.
 
-## 7. Measure MARBERT's lead
+## 8. Measure MARBERT's lead (flows 1 and 2)
 
 When the prediction files of all 4 models are in the repo, one person runs:
 
@@ -285,9 +314,31 @@ Always read `big_f1` and `small_f1` next to the gap. A gap can shrink just becau
 
 If some models are not ready yet, compare what you have: `python src/gap_analysis.py --small bilstm`.
 
-## 8. Speed, memory and size
+The same comparison after fine-tuning: `python src/gap_analysis.py --recipe finetuned` (writes `gap_finetuned.csv`).
 
-One person collects the **seed 1** `.pt` file of every model (for example through Google Drive) in `results/checkpoints/`. Then, on one computer with other programs closed:
+## 9. Who recovers most after fine-tuning (flow 3)
+
+```bash
+python src/recovery.py
+```
+
+It uses every model whose clean and fine-tuned predictions are there. How to read `results/tables/recovery.csv`:
+
+| Column | Meaning |
+|---|---|
+| `lost` | What the disguise cost the clean model (flow 1 minus flow 2) |
+| `gain` | Fine-tuned on disguised tweets minus the clean model, on the same tweets |
+| `control` | Fine-tuned on clean OSACT 2020 minus the clean model |
+| `effect`, `effect_low`, `effect_high` | `gain` minus `control`: what the disguises themselves added, with its 95% range |
+| `trick_seen` | True for look-alike, dot and space (used in fine-tuning), False for digit and swap |
+| `marbert_minus_this` | MARBERT's effect minus this model's. Above 0: MARBERT recovers more |
+| `clear` | True if the 95% range of `effect` does not include 0 |
+
+In the `clean` rows, an `effect` below 0 means fine-tuning on disguised tweets hurt normal spelling.
+
+## 10. Speed, memory and size
+
+One person collects the **seed 1** `.pt` file of every model (for example through Google Drive) in `results/checkpoints/`. Use the clean models (`shared_...`), not the fine-tuned ones: they are the same size and speed. Then, on one computer with other programs closed:
 
 ```bash
 python src/benchmark.py "results/checkpoints/shared_osact5_*_full_seed1.pt"
@@ -295,22 +346,24 @@ python src/benchmark.py "results/checkpoints/shared_osact5_*_full_seed1.pt"
 
 Time all models in **one command**, because each run replaces `efficiency.csv`. Commit `efficiency.csv` and `machine.txt`.
 
-## 9. What goes in the report
+## 11. What goes in the report
 
 | Question | Where the answer is |
 |---|---|
-| RQ1: does the lead survive, and for which tricks? | `gap.csv`, `osact5` rows |
+| RQ1: does the lead survive, and for which tricks? | `gap.csv`, `osact4` rows |
 | RQ2: why? | `robustness.csv`: `unk_rate` (small models) and `pieces_per_tweet` (MARBERT) |
-| RQ3: same pattern on unseen data? | `gap.csv`, `lhsab` rows |
-| RQ4: what does MARBERT cost? | `efficiency.csv` |
+| RQ3: same pattern on other data? | `gap.csv`, `osact5` and `lhsab` rows |
+| RQ4: who recovers most after fine-tuning, also on unseen tricks? | `recovery.csv`: `effect`, `trick_seen`, `marbert_minus_this` |
+| RQ5: what does MARBERT cost? | `efficiency.csv` |
 | Clean scores, mean and std over seeds | `runs.csv`, rows with `train_size` = full and `dataset` = osact5 |
 
 ## If time runs short
 
 Cut in this order:
-1. M5 and OSACT 2020 (already optional).
-2. MARBERT seeds 2 and 3. Write this as a limitation.
-3. L-HSAB in step 6: add `--datasets osact5` in steps 6 and 7. RQ3 then becomes future work.
+1. M5 (already optional).
+2. MARBERT seeds 2 and 3 (clean and fine-tuned). Write this as a limitation.
+3. L-HSAB and OSACT 2022 in the tests: add `--datasets osact4` to `robustness.py`, `gap_analysis.py` and `recovery.py`. RQ3 then becomes future work.
+4. The control runs (`--clean`) for seeds 2 and 3. Never drop the control completely: without it, flow 3 cannot tell the disguises apart from simply seeing OSACT 2020.
 
 Never cut GRU, MARBERT or one of the other two models: the course option needs 4.
 
@@ -325,3 +378,5 @@ Never cut GRU, MARBERT or one of the other two models: the course option needs 4
 | MARBERT error that asks for `torch` 2.6 or newer | `pip install -U torch`, then restart the notebook |
 | `No checkpoints found` | Check the name in `results/checkpoints/`, and keep the quotes around the path |
 | `No predictions for ...` | Run step 6 for that model first, or pull the teammate's files |
+| `STOP: the disguised tweets ... differ` | Pull the latest code (`src/disguise.py`, `src/DataHandling/preprocess.py`, `data/disguised_fingerprints.json`) |
+| `recovery.py` says a model is not ready | Run step 7 for it: both fine-tunes and `robustness.py` on the `finetuned*` models |

@@ -1,0 +1,17 @@
+Run: osact4_bilstm_full_seed2
+  sizes: train=5452, val=1363, test=994, lhsab=5742
+  vocab 59515 words, 0.2% not in AraVec
+  epoch 1: loss 0.3983  dev macro-F1 0.8123
+  epoch 2: loss 0.2123  dev macro-F1 0.8336
+  epoch 3: loss 0.1156  dev macro-F1 0.866
+  epoch 4: loss 0.0485  dev macro-F1 0.8649
+  epoch 5: loss 0.0182  dev macro-F1 0.8602
+  epoch 6: loss 0.0085  dev macro-F1 0.8761
+  epoch 7: loss 0.0048  dev macro-F1 0.8641
+  epoch 8: loss 0.0045  dev macro-F1 0.8724
+  epoch 9: loss 0.0013  dev macro-F1 0.8714
+  epoch 10: loss 0.0009  dev macro-F1 0.8739
+  epoch 11: loss 0.0007  dev macro-F1 0.8754
+  early stopping
+  test: macro-F1 0.8594  offensive-F1 0.7705
+  lhsab: macro-F1 0.6617  offensive-F1 0.6518

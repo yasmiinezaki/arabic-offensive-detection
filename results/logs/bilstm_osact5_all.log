@@ -1,0 +1,169 @@
+=== 2026-12-22 01:16:57 osact5_bilstm_full_seed1 (CPU)
+Run: osact5_bilstm_full_seed1
+  sizes: train=7100, val=1775, test=1264, lhsab=5742
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5525  dev macro-F1 0.7835
+  epoch 2: loss 0.3876  dev macro-F1 0.7813
+  epoch 3: loss 0.2659  dev macro-F1 0.7938
+  epoch 4: loss 0.1463  dev macro-F1 0.7846
+  epoch 5: loss 0.0723  dev macro-F1 0.7754
+  epoch 6: loss 0.0307  dev macro-F1 0.7728
+  epoch 7: loss 0.0176  dev macro-F1 0.7768
+  epoch 8: loss 0.0119  dev macro-F1 0.7706
+  early stopping
+  test: macro-F1 0.7811  offensive-F1 0.6894
+  lhsab: macro-F1 0.6681  offensive-F1 0.6511
+=== 2026-12-22 01:20:23 osact5_bilstm_full_seed2 (CPU)
+Run: osact5_bilstm_full_seed2
+  sizes: train=7100, val=1775, test=1264, lhsab=5742
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5399  dev macro-F1 0.7839
+  epoch 2: loss 0.3824  dev macro-F1 0.7953
+  epoch 3: loss 0.2515  dev macro-F1 0.7663
+  epoch 4: loss 0.1393  dev macro-F1 0.789
+  epoch 5: loss 0.0636  dev macro-F1 0.7672
+  epoch 6: loss 0.0357  dev macro-F1 0.7641
+  epoch 7: loss 0.0218  dev macro-F1 0.7769
+  early stopping
+  test: macro-F1 0.7957  offensive-F1 0.7345
+  lhsab: macro-F1 0.6217  offensive-F1 0.6359
+=== 2026-12-22 01:23:33 osact5_bilstm_full_seed3 (CPU)
+Run: osact5_bilstm_full_seed3
+  sizes: train=7100, val=1775, test=1264, lhsab=5742
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5446  dev macro-F1 0.8003
+  epoch 2: loss 0.3812  dev macro-F1 0.8137
+  epoch 3: loss 0.2637  dev macro-F1 0.7938
+  epoch 4: loss 0.1483  dev macro-F1 0.7916
+  epoch 5: loss 0.0676  dev macro-F1 0.7804
+  epoch 6: loss 0.0403  dev macro-F1 0.7734
+  epoch 7: loss 0.0171  dev macro-F1 0.7635
+  early stopping
+  test: macro-F1 0.7855  offensive-F1 0.7176
+  lhsab: macro-F1 0.6299  offensive-F1 0.6309
+=== 2026-12-22 01:27:48 osact5_bilstm_1000_seed1 (CPU)
+Run: osact5_bilstm_1000_seed1
+  sizes: train=1000, val=250, test=1264, lhsab=5742
+  vocab 51767 words, 0.1% not in AraVec
+  epoch 1: loss 0.694  dev macro-F1 0.6595
+  epoch 2: loss 0.5441  dev macro-F1 0.6679
+  epoch 3: loss 0.4619  dev macro-F1 0.6992
+  epoch 4: loss 0.3694  dev macro-F1 0.7114
+  epoch 5: loss 0.2651  dev macro-F1 0.7259
+  epoch 6: loss 0.1715  dev macro-F1 0.7291
+  epoch 7: loss 0.0976  dev macro-F1 0.7114
+  epoch 8: loss 0.053  dev macro-F1 0.7491
+  epoch 9: loss 0.0317  dev macro-F1 0.6797
+  epoch 10: loss 0.0274  dev macro-F1 0.7096
+  epoch 11: loss 0.0235  dev macro-F1 0.7694
+  epoch 12: loss 0.0149  dev macro-F1 0.7333
+  epoch 13: loss 0.0117  dev macro-F1 0.7736
+  epoch 14: loss 0.0079  dev macro-F1 0.7432
+  epoch 15: loss 0.0068  dev macro-F1 0.7168
+  epoch 16: loss 0.0049  dev macro-F1 0.7517
+  epoch 17: loss 0.0038  dev macro-F1 0.7393
+  epoch 18: loss 0.0045  dev macro-F1 0.7187
+  early stopping
+  test: macro-F1 0.7039  offensive-F1 0.6104
+  lhsab: macro-F1 0.5838  offensive-F1 0.5948
+=== 2026-12-22 01:29:17 osact5_bilstm_1000_seed2 (CPU)
+Run: osact5_bilstm_1000_seed2
+  sizes: train=1000, val=250, test=1264, lhsab=5742
+  vocab 51688 words, 0.1% not in AraVec
+  epoch 1: loss 0.6536  dev macro-F1 0.6093
+  epoch 2: loss 0.5332  dev macro-F1 0.6824
+  epoch 3: loss 0.4363  dev macro-F1 0.7259
+  epoch 4: loss 0.3457  dev macro-F1 0.761
+  epoch 5: loss 0.2451  dev macro-F1 0.7764
+  epoch 6: loss 0.1504  dev macro-F1 0.7847
+  epoch 7: loss 0.071  dev macro-F1 0.7693
+  epoch 8: loss 0.0357  dev macro-F1 0.7822
+  epoch 9: loss 0.0174  dev macro-F1 0.7797
+  epoch 10: loss 0.0161  dev macro-F1 0.7535
+  epoch 11: loss 0.0149  dev macro-F1 0.7755
+  early stopping
+  test: macro-F1 0.7423  offensive-F1 0.6426
+  lhsab: macro-F1 0.5894  offensive-F1 0.5962
+=== 2026-12-22 01:30:33 osact5_bilstm_1000_seed3 (CPU)
+Run: osact5_bilstm_1000_seed3
+  sizes: train=1000, val=250, test=1264, lhsab=5742
+  vocab 51732 words, 0.1% not in AraVec
+  epoch 1: loss 0.6697  dev macro-F1 0.629
+  epoch 2: loss 0.5352  dev macro-F1 0.7143
+  epoch 3: loss 0.4375  dev macro-F1 0.6962
+  epoch 4: loss 0.3357  dev macro-F1 0.7569
+  epoch 5: loss 0.239  dev macro-F1 0.7632
+  epoch 6: loss 0.1577  dev macro-F1 0.7517
+  epoch 7: loss 0.0772  dev macro-F1 0.7512
+  epoch 8: loss 0.0409  dev macro-F1 0.7259
+  epoch 9: loss 0.0204  dev macro-F1 0.7274
+  epoch 10: loss 0.0147  dev macro-F1 0.7383
+  early stopping
+  test: macro-F1 0.7421  offensive-F1 0.6362
+  lhsab: macro-F1 0.5863  offensive-F1 0.5956
+=== 2026-12-22 01:31:20 osact5_bilstm_500_seed1 (CPU)
+Run: osact5_bilstm_500_seed1
+  sizes: train=500, val=125, test=1264, lhsab=5742
+  vocab 50948 words, 0.0% not in AraVec
+  epoch 1: loss 0.6885  dev macro-F1 0.5292
+  epoch 2: loss 0.5775  dev macro-F1 0.6346
+  epoch 3: loss 0.4976  dev macro-F1 0.6538
+  epoch 4: loss 0.4302  dev macro-F1 0.635
+  epoch 5: loss 0.3555  dev macro-F1 0.6945
+  epoch 6: loss 0.2889  dev macro-F1 0.7076
+  epoch 7: loss 0.2213  dev macro-F1 0.7408
+  epoch 8: loss 0.1605  dev macro-F1 0.75
+  epoch 9: loss 0.1135  dev macro-F1 0.7241
+  epoch 10: loss 0.0686  dev macro-F1 0.7516
+  epoch 11: loss 0.0415  dev macro-F1 0.7248
+  epoch 12: loss 0.0238  dev macro-F1 0.7121
+  epoch 13: loss 0.0146  dev macro-F1 0.7315
+  epoch 14: loss 0.0109  dev macro-F1 0.7091
+  epoch 15: loss 0.0077  dev macro-F1 0.7389
+  early stopping
+  test: macro-F1 0.7073  offensive-F1 0.6344
+  lhsab: macro-F1 0.4609  offensive-F1 0.5654
+=== 2026-12-22 01:32:06 osact5_bilstm_500_seed2 (CPU)
+Run: osact5_bilstm_500_seed2
+  sizes: train=500, val=125, test=1264, lhsab=5742
+  vocab 50901 words, 0.1% not in AraVec
+  epoch 1: loss 0.6717  dev macro-F1 0.6181
+  epoch 2: loss 0.5407  dev macro-F1 0.6249
+  epoch 3: loss 0.4586  dev macro-F1 0.6787
+  epoch 4: loss 0.3743  dev macro-F1 0.6987
+  epoch 5: loss 0.2958  dev macro-F1 0.6888
+  epoch 6: loss 0.2267  dev macro-F1 0.7426
+  epoch 7: loss 0.1624  dev macro-F1 0.7538
+  epoch 8: loss 0.1035  dev macro-F1 0.7667
+  epoch 9: loss 0.0825  dev macro-F1 0.7269
+  epoch 10: loss 0.0436  dev macro-F1 0.735
+  epoch 11: loss 0.032  dev macro-F1 0.7353
+  epoch 12: loss 0.0191  dev macro-F1 0.7557
+  epoch 13: loss 0.0124  dev macro-F1 0.7796
+  epoch 14: loss 0.0085  dev macro-F1 0.7495
+  epoch 15: loss 0.006  dev macro-F1 0.7495
+  epoch 16: loss 0.0046  dev macro-F1 0.762
+  epoch 17: loss 0.0058  dev macro-F1 0.7517
+  epoch 18: loss 0.0127  dev macro-F1 0.7518
+  early stopping
+  test: macro-F1 0.6912  offensive-F1 0.5669
+  lhsab: macro-F1 0.5798  offensive-F1 0.5778
+=== 2026-12-22 01:33:00 osact5_bilstm_500_seed3 (CPU)
+Run: osact5_bilstm_500_seed3
+  sizes: train=500, val=125, test=1264, lhsab=5742
+  vocab 50940 words, 0.0% not in AraVec
+  epoch 1: loss 0.6739  dev macro-F1 0.4595
+  epoch 2: loss 0.5667  dev macro-F1 0.6668
+  epoch 3: loss 0.4908  dev macro-F1 0.6591
+  epoch 4: loss 0.4087  dev macro-F1 0.7199
+  epoch 5: loss 0.324  dev macro-F1 0.6927
+  epoch 6: loss 0.2427  dev macro-F1 0.7296
+  epoch 7: loss 0.1662  dev macro-F1 0.7164
+  epoch 8: loss 0.1032  dev macro-F1 0.7102
+  epoch 9: loss 0.0527  dev macro-F1 0.6884
+  epoch 10: loss 0.0305  dev macro-F1 0.6906
+  epoch 11: loss 0.0217  dev macro-F1 0.6732
+  early stopping
+  test: macro-F1 0.725  offensive-F1 0.6242
+  lhsab: macro-F1 0.5255  offensive-F1 0.5765
+=== 2026-12-22 01:33:41 ALL DONE

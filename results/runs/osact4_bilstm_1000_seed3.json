@@ -1,0 +1,143 @@
+{
+  "run": "osact4_bilstm_1000_seed3",
+  "config": {
+    "dataset": "osact4",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "1000",
+    "val_size": "auto",
+    "seed": 3,
+    "batch_size": 64,
+    "epochs": 50,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 5,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "bilstm",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "hidden_size": 128,
+    "num_layers": 1,
+    "dropout": 0.3
+  },
+  "sizes": {
+    "train": 1000,
+    "val": 250,
+    "test": 994,
+    "lhsab": 5742
+  },
+  "train_seconds": 27.4,
+  "parameters": 16026434,
+  "model_info": {
+    "vocab_size": 51952,
+    "vocab_oov_rate": 0.0007,
+    "setup_seconds": 15.5,
+    "train_seconds": 27.4,
+    "unk_rate": {
+      "train": 0.011,
+      "val": 0.116,
+      "test": 0.1047,
+      "lhsab": 0.1786
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6038,
+      "dev_macro_f1": 0.7259
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3884,
+      "dev_macro_f1": 0.792
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2668,
+      "dev_macro_f1": 0.807
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1775,
+      "dev_macro_f1": 0.7838
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1031,
+      "dev_macro_f1": 0.8389
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0715,
+      "dev_macro_f1": 0.85
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0334,
+      "dev_macro_f1": 0.8509
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0174,
+      "dev_macro_f1": 0.8227
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.007,
+      "dev_macro_f1": 0.8273
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0038,
+      "dev_macro_f1": 0.8375
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0023,
+      "dev_macro_f1": 0.8273
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0018,
+      "dev_macro_f1": 0.8426
+    }
+  ],
+  "scores": {
+    "test": {
+      "macro_f1": 0.8424,
+      "offensive_f1": 0.7381,
+      "accuracy": 0.9115,
+      "confusion_matrix": [
+        [
+          782,
+          34
+        ],
+        [
+          54,
+          124
+        ]
+      ]
+    },
+    "lhsab": {
+      "macro_f1": 0.6154,
+      "offensive_f1": 0.613,
+      "accuracy": 0.6155,
+      "confusion_matrix": [
+        [
+          1785,
+          1785
+        ],
+        [
+          423,
+          1749
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "run": "osact5_bilstm_full_seed3",
+  "config": {
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "val_size": "auto",
+    "seed": 3,
+    "batch_size": 64,
+    "epochs": 50,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 5,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "bilstm",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "hidden_size": 128,
+    "num_layers": 1,
+    "dropout": 0.3
+  },
+  "sizes": {
+    "train": 7100,
+    "val": 1775,
+    "test": 1264,
+    "lhsab": 5742
+  },
+  "train_seconds": 224.0,
+  "parameters": 18616034,
+  "model_info": {
+    "vocab_size": 60584,
+    "vocab_oov_rate": 0.0015,
+    "setup_seconds": 21.1,
+    "train_seconds": 224.0,
+    "unk_rate": {
+      "train": 0.017,
+      "val": 0.1002,
+      "test": 0.1017,
+      "lhsab": 0.1841
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5446,
+      "dev_macro_f1": 0.8003
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3812,
+      "dev_macro_f1": 0.8137
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2637,
+      "dev_macro_f1": 0.7938
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1483,
+      "dev_macro_f1": 0.7916
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0676,
+      "dev_macro_f1": 0.7804
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0403,
+      "dev_macro_f1": 0.7734
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0171,
+      "dev_macro_f1": 0.7635
+    }
+  ],
+  "scores": {
+    "test": {
+      "macro_f1": 0.7855,
+      "offensive_f1": 0.7176,
+      "accuracy": 0.807,
+      "confusion_matrix": [
+        [
+          710,
+          151
+        ],
+        [
+          93,
+          310
+        ]
+      ]
+    },
+    "lhsab": {
+      "macro_f1": 0.6299,
+      "offensive_f1": 0.6309,
+      "accuracy": 0.6299,
+      "confusion_matrix": [
+        [
+          1801,
+          1769
+        ],
+        [
+          356,
+          1816
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "run": "osact5_bilstm_500_seed3",
+  "config": {
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "500",
+    "val_size": "auto",
+    "seed": 3,
+    "batch_size": 64,
+    "epochs": 50,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 5,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "bilstm",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "hidden_size": 128,
+    "num_layers": 1,
+    "dropout": 0.3
+  },
+  "sizes": {
+    "train": 500,
+    "val": 125,
+    "test": 1264,
+    "lhsab": 5742
+  },
+  "train_seconds": 12.9,
+  "parameters": 15722834,
+  "model_info": {
+    "vocab_size": 50940,
+    "vocab_oov_rate": 0.0004,
+    "setup_seconds": 19.5,
+    "train_seconds": 12.9,
+    "unk_rate": {
+      "train": 0.0192,
+      "val": 0.116,
+      "test": 0.126,
+      "lhsab": 0.1961
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6739,
+      "dev_macro_f1": 0.4595
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5667,
+      "dev_macro_f1": 0.6668
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4908,
+      "dev_macro_f1": 0.6591
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4087,
+      "dev_macro_f1": 0.7199
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.324,
+      "dev_macro_f1": 0.6927
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.2427,
+      "dev_macro_f1": 0.7296
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.1662,
+      "dev_macro_f1": 0.7164
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.1032,
+      "dev_macro_f1": 0.7102
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0527,
+      "dev_macro_f1": 0.6884
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0305,
+      "dev_macro_f1": 0.6906
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0217,
+      "dev_macro_f1": 0.6732
+    }
+  ],
+  "scores": {
+    "test": {
+      "macro_f1": 0.725,
+      "offensive_f1": 0.6242,
+      "accuracy": 0.7619,
+      "confusion_matrix": [
+        [
+          713,
+          148
+        ],
+        [
+          153,
+          250
+        ]
+      ]
+    },
+    "lhsab": {
+      "macro_f1": 0.5255,
+      "offensive_f1": 0.5765,
+      "accuracy": 0.531,
+      "confusion_matrix": [
+        [
+          1216,
+          2354
+        ],
+        [
+          339,
+          1833
+        ]
+      ]
+    }
+  }
+}

@@ -15,6 +15,7 @@ import pandas as pd
 
 import models
 from DataHandling.DataLoaders import load_splits
+from DataHandling.fingerprint import check_data
 from run import load_config, set_seed
 
 TABLE = Path("results/tables/tuning.csv")
@@ -30,6 +31,7 @@ def main():
     grid = cfg.get("tune")
     if not grid:
         raise SystemExit(f"{args.config} has no `tune:` section")
+    check_data(cfg["dataset"])  # same tweets for every model
     splits = load_splits(cfg["dataset"])
     TABLE.parent.mkdir(parents=True, exist_ok=True)
 

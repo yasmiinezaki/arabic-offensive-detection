@@ -58,7 +58,15 @@ It does all of this for you:
 | Remove repeats | Test tweets that also appear in any train or val file are deleted |
 | Save | `data/processed/<name>_{train,val,test}.csv` with `tweet` (clean), `label` and `raw` (original) |
 
-**Check:** `results/tables/data_stats.csv` must show these sizes. If yours differ, stop and tell the team, because the models would not be tested on the same tweets.
+**Check that your tweets are identical to the team's:**
+
+```bash
+python src/DataHandling/fingerprint.py
+```
+
+It compares every tweet, label and position in your files with the team's fingerprints (`data/fingerprints.json`). `tune.py` and `run.py` repeat this check and stop if anything differs. Never run it with `--create`: that replaces the team's fingerprints.
+
+The sizes, for the report (also in `results/tables/data_stats.csv`):
 
 | Dataset | Train | Val | Test |
 |---|---|---|---|

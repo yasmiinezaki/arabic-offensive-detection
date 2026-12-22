@@ -17,9 +17,10 @@ flowchart TD
 |---|---|
 | Data code | Done |
 | Training recipe | Agreed ([project_plan.md](project_plan.md), Section 9). The files in `configs/` follow it |
-| BiLSTM | Code done. Its first runs used older settings, so tune and train it again |
+| BiLSTM | Done: tuned, 3 final runs and step 6 (results in [report/findings.md](../report/findings.md)) |
+| GRU | Done: code in `src/models/gru.py`, tuned, 3 final runs and step 6 |
 | CNN-BiLSTM | Code done, not trained |
-| GRU, MARBERT | Configs done, model code not written yet |
+| MARBERT | Config done, model code not written yet |
 | Steps 6 and 7 | **Wait** until the clean runs of all 4 models are finished |
 
 **Whoever trains a model also runs step 6 for it, on the same computer.** The saved models (`.pt` files) are too big for GitHub, so do not delete them.

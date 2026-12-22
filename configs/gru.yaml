@@ -9,8 +9,8 @@ aravec_top_n: 50000      # also add the 50k most frequent AraVec words (helps L-
 
 hidden_size: 128
 
-# Chosen on the val set with src/tune.py. Replace the two values below with the winners.
-learning_rate: 0.001
+# Chosen on the val set with src/tune.py (results/tables/tuning.csv, seed 1): best of the 4 tries.
+learning_rate: 0.003
 dropout: 0.25            # before the output layer
 tune:
   learning_rate: [0.001, 0.003]

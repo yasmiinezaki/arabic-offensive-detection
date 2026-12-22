@@ -42,9 +42,11 @@ Source: run logs and `model_info` in `results/runs/*.json`.
 - Share of words that become `<unk>`: about 10% on OSACT 2022 test, about 18% on L-HSAB.
 - Small mismatch: AraVec writes links as `رابطويب`, our cleaning writes `URL`, so our `URL` token starts from a random vector. Not fixed.
 
-## 3. Shared recipe: BiLSTM tuning (final settings)
+## 3. Shared recipe: tuning (final settings)
 
-Source: `results/tables/tuning.csv` (recipe `shared`), log `results/logs/shared_tune_bilstm.log`. OSACT 2022, seed 1, judged **only on val macro-F1** (test scores are never computed by `src/tune.py`).
+Source: `results/tables/tuning.csv` (recipe `shared`), logs `results/logs/shared_tune_<model>.log`. OSACT 2022, seed 1, judged **only on val macro-F1** (test scores are never computed by `src/tune.py`).
+
+### BiLSTM (M2)
 
 | Learning rate | Dropout | Val macro-F1 | Best epoch | Training time (CPU) |
 |---|---|---|---|---|
@@ -56,9 +58,23 @@ Source: `results/tables/tuning.csv` (recipe `shared`), log `results/logs/shared_
 - **Chosen setting: learning rate 0.003, dropout 0.5.** The same setting Almolhis & Alhazmi 2026 selected for their BiLSTM on the hate-speech task (L-HSAB), a consistency point worth mentioning.
 - The faster learning rate peaks at epoch 1 and then overfits; early stopping keeps the best epoch.
 - The top two settings differ by 0.8 points on a single seed; the team rule is to take the top one.
-- Data check: the files used match the team's fingerprints (`data/fingerprints.json`), the same check every model's runs pass.
+### GRU (M1)
 
-## 4. Final BiLSTM results (recipe `shared`)
+| Learning rate | Dropout | Val macro-F1 | Best epoch | Training time (CPU) |
+|---|---|---|---|---|
+| **0.003** | **0.25** | **0.8029** | 1 | 43 s |
+| 0.003 | 0.5 | 0.8023 | 1 | 38 s |
+| 0.001 | 0.25 | 0.7939 | 4 | 79 s |
+| 0.001 | 0.5 | 0.7931 | 2 | 55 s |
+
+- **Chosen setting: learning rate 0.003, dropout 0.25.** The two dropout values at 0.003 are practically tied (0.06 points apart); the rule (take the top one) decides.
+- As with the BiLSTM, the faster learning rate wins and peaks at epoch 1.
+
+Data check (both models): the files used match the team's fingerprints (`data/fingerprints.json`), the same check every model's runs pass.
+
+## 4. Final results (recipe `shared`)
+
+### BiLSTM (M2)
 
 Source: `results/tables/runs.csv` rows with `recipe == "shared"`, files `results/runs/shared_osact5_bilstm_full_seed{1,2,3}.json`, logs `results/logs/shared_osact5_bilstm_full_seed*.log`. Trained on full OSACT 2022 (7,100 tweets) on CPU, learning rate 0.003, dropout 0.5, all other settings from the shared recipe.
 
@@ -75,6 +91,32 @@ Observations:
 - **The shared recipe is slightly better than the preliminary one** on OSACT 2022 (0.795 vs 0.787) and L-HSAB (0.664 vs 0.640), with about a third of the training time.
 - **Going from OSACT 2022 to L-HSAB costs about 13 points**, and the result depends strongly on the seed (0.61-0.70).
 - **L-HSAB errors are mostly false alarms again:** the models flag 1,348-1,943 of 3,570 normal tweets as offensive, but miss only 307-432 of 2,172 offensive ones. Seed 1, the weakest, has the most false alarms (1,943).
+
+### GRU (M1)
+
+Source: `results/runs/shared_osact5_gru_full_seed{1,2,3}.json`, logs `results/logs/shared_osact5_gru_full_seed*.log`. Learning rate 0.003, dropout 0.25. Model code: `src/models/gru.py` (one direction, 128 units, max-pooling; 18.3M parameters, almost all in the AraVec embedding table).
+
+| Test set | Macro-F1 | Offensive-F1 | Accuracy |
+|---|---|---|---|
+| OSACT 2022 test | **0.786 ± 0.005** | 0.716 ± 0.002 | 0.810 ± 0.009 |
+| L-HSAB (unseen dataset and dialect) | **0.683 ± 0.044** | 0.662 ± 0.030 | 0.686 ± 0.046 |
+
+Per seed (macro-F1, OSACT 2022 / L-HSAB): seed 1 0.781 / 0.633, seed 2 0.789 / 0.712, seed 3 0.790 / 0.706.
+
+Observations:
+- **Seed 1 reproduces tuning exactly** (val 0.8029).
+- **Best epoch 1 in every run; runs stop after 4 epochs**, about 40 s of training each on CPU, the fastest of our models so far.
+- **L-HSAB false alarms again:** 1,229-1,721 of 3,570 normal tweets flagged, 389-438 of 2,172 offensive tweets missed.
+
+### GRU vs BiLSTM
+
+| Test set | GRU (M1) | BiLSTM (M2) |
+|---|---|---|
+| OSACT 2022 test | 0.786 ± 0.005 | 0.795 ± 0.010 |
+| L-HSAB | 0.683 ± 0.044 | 0.664 ± 0.049 |
+
+- On OSACT 2022 the BiLSTM is about 1 point better; on L-HSAB the GRU is about 2 points better. Both differences are within about one standard deviation over seeds, so **the two models are practically tied**; `src/gap_analysis.py` can test this formally.
+- Reading the tweet in both directions (BiLSTM) does not clearly help on short tweets with max-pooling over words.
 
 ## 5. Preliminary BiLSTM results (recipe `prelim`)
 
@@ -121,6 +163,24 @@ Observations:
 - **The tatweel sanity check works as designed:** cleaning removes it, so scores do not move.
 - This fits hypothesis H4 ("depends on the trick"). The MARBERT comparison (`src/gap_analysis.py`) decides the main question.
 
+### GRU vs BiLSTM on disguised tweets
+
+Source: same table, rows with `run` starting `shared_osact5_gru`, log `results/logs/shared_robustness_gru.log`. Macro-F1 with 50% of words changed, mean of 3 models (drop from clean in brackets):
+
+| Trick | GRU, OSACT 2022 | BiLSTM, OSACT 2022 | GRU, L-HSAB | BiLSTM, L-HSAB |
+|---|---|---|---|---|
+| None (clean) | 0.786 | 0.795 | 0.683 | 0.664 |
+| Swapped letters | 0.714 (−7.2) | 0.720 (−7.5) | 0.569 (−11.4) | 0.554 (−11.0) |
+| Look-alike letter | 0.720 (−6.6) | 0.731 (−6.4) | 0.582 (−10.1) | 0.564 (−10.0) |
+| Space inside word | 0.736 (−5.0) | 0.741 (−5.4) | 0.627 (−5.6) | 0.608 (−5.6) |
+| Dot inside word | 0.731 (−5.5) | 0.745 (−5.0) | 0.660 (−2.3) | 0.629 (−3.5) |
+| Digit for letter | 0.744 (−4.2) | 0.756 (−3.9) | 0.653 (−3.0) | 0.633 (−3.1) |
+| Tatweel (sanity check) | 0.786 (0) | 0.795 (0) | 0.683 (0) | 0.664 (0) |
+
+- **The two models lose almost exactly the same amount for every trick** (within about 1 point), and in the same order: swapped and look-alike letters worst, digit and dot mildest.
+- The `<unk>` rates are the same for both (same vocabulary): about 0.30 / 0.42 for swaps at 50% (OSACT 2022 / L-HSAB).
+- So the drop seems to come from the **shared word-level vocabulary**, not from the network type. This supports comparing MARBERT (word pieces) with the word-level models as one group.
+
 ## 7. Recipe choice: literature notes
 
 - **Main recipe: Almolhis & Alhazmi 2026** (Electronics 15(23) 5550): the only paper we found that compares a BiLSTM with MARBERT under one protocol, with full settings: 3 seeds, batch size 64, class-weighted loss, max length 64, learning rate {0.001, 0.003} × dropout {0.25, 0.5} chosen on val, up to 20 epochs with patience 3; MARBERT: AdamW, learning rate 2e-5, batch size 32, 3 epochs, 10% warm-up, weight decay 0.01. Their task data is L-HSAB (3 classes); they use random, not AraVec, embeddings. Their results: MARBERT 0.798, BiLSTM 0.618 ± 0.024, best small model (SVM on character n-grams) 0.700. Code and splits on Zenodo.
@@ -141,7 +201,8 @@ Observations:
 ## 9. Open items
 
 - [x] BiLSTM final runs with the shared recipe (learning rate 0.003, dropout 0.5), seeds 1-3, and its disguised-tweet test.
-- [ ] GRU and MARBERT model files (`src/models/gru.py`, `src/models/marbert.py`), then tuning and final runs.
+- [x] GRU: model file, tuning, final runs and disguised-tweet test.
+- [ ] MARBERT model file (`src/models/marbert.py`), then tuning and final runs (needs a GPU).
 - [ ] CNN-BiLSTM tuning and final runs.
 - [ ] `src/robustness.py` on the other `shared` checkpoints, then `src/gap_analysis.py`.
 - [ ] Timing benchmark for all models on one machine.

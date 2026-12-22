@@ -1,0 +1,40 @@
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+Try 1/4: {'learning_rate': 0.001, 'dropout': 0.25}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5609  dev macro-F1 0.7898
+  epoch 2: loss 0.4005  dev macro-F1 0.7843
+  epoch 3: loss 0.2842  dev macro-F1 0.7865
+  epoch 4: loss 0.1712  dev macro-F1 0.7939
+  epoch 5: loss 0.0824  dev macro-F1 0.7755
+  epoch 6: loss 0.0463  dev macro-F1 0.7615
+  epoch 7: loss 0.0255  dev macro-F1 0.7529
+  early stopping
+Try 2/4: {'learning_rate': 0.001, 'dropout': 0.5}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5888  dev macro-F1 0.7737
+  epoch 2: loss 0.4312  dev macro-F1 0.7931
+  epoch 3: loss 0.3201  dev macro-F1 0.7931
+  epoch 4: loss 0.2131  dev macro-F1 0.7926
+  epoch 5: loss 0.115  dev macro-F1 0.7676
+  early stopping
+Try 3/4: {'learning_rate': 0.003, 'dropout': 0.25}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5207  dev macro-F1 0.8029
+  epoch 2: loss 0.3233  dev macro-F1 0.7935
+  epoch 3: loss 0.1413  dev macro-F1 0.7946
+  epoch 4: loss 0.0545  dev macro-F1 0.7702
+  early stopping
+Try 4/4: {'learning_rate': 0.003, 'dropout': 0.5}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5461  dev macro-F1 0.8023
+  epoch 2: loss 0.3536  dev macro-F1 0.7971
+  epoch 3: loss 0.1805  dev macro-F1 0.7888
+  epoch 4: loss 0.0784  dev macro-F1 0.7766
+  early stopping
+
+Val macro-F1, best first:
+  0.8029  {'learning_rate': 0.003, 'dropout': 0.25}
+  0.8023  {'learning_rate': 0.003, 'dropout': 0.5}
+  0.7939  {'learning_rate': 0.001, 'dropout': 0.25}
+  0.7931  {'learning_rate': 0.001, 'dropout': 0.5}
+Now put the first setting in configs/gru.yaml

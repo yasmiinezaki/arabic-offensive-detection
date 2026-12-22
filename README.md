@@ -19,7 +19,7 @@ arabic-offensive-detection/
 │   └── processed/         # <dataset>_{train,val,test}.csv with columns tweet,label,raw (not committed)
 ├── docs/                  # project plan, step-by-step instructions, framework guide
 ├── embeddings/            # pretrained word vectors, e.g. AraVec (not committed)
-├── notebooks/             # Colab / Kaggle notebooks
+├── notebooks/             # Kaggle notebooks (e.g. marbert_real.ipynb: all 3 flows for MARBERT)
 ├── report/
 ├── results/
 │   ├── tables/runs.csv    # one row per run, every model

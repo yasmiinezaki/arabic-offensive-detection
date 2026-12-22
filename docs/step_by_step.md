@@ -33,7 +33,7 @@ flowchart TD
 | BiLSTM | Done: tuned, 3 final runs and step 6 (results in [report/findings.md](../report/findings.md)). Run step 6 again to add the OSACT 2020 test, then step 7 |
 | GRU | Done: code in `src/models/gru.py`, tuned, 3 final runs and step 6. Run step 6 again to add the OSACT 2020 test, then step 7 |
 | CNN-BiLSTM | Trained on clean tweets (step 5). Flows 2 and 3: `notebooks/cnn_bilstm_aravec_disguised.ipynb` |
-| MARBERT | Config done, model code not written yet |
+| MARBERT | Code done (`src/models/marbert.py`). All 3 flows in one Kaggle notebook: `notebooks/marbert_real.ipynb` |
 | Steps 6 and 7 | Scripts ready. Run them for a model as soon as its 3 clean runs are done |
 
 **Whoever trains a model also runs steps 6 and 7 for it, on the same computer.** The saved models (`.pt` files) are too big for GitHub, so do not delete them.
@@ -147,30 +147,7 @@ class GRU(AraVecModel):
 
 ### MARBERT (M4)
 
-`src/models/marbert.py`:
-
-```python
-"""M4: MARBERT, fine-tuned."""
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-from models import register
-from models.base import BaseModel
-
-
-@register("marbert")
-class Marbert(BaseModel):
-
-    def build(self, train_texts):
-        name = self.cfg["pretrained"]
-        self.tokenizer = AutoTokenizer.from_pretrained(name)
-        return AutoModelForSequenceClassification.from_pretrained(name, num_labels=2)
-
-    def encode(self, texts):
-        return dict(self.tokenizer(texts, padding=True, truncation=True,
-                                   max_length=self.cfg["max_len"], return_tensors="pt"))
-```
-
-`configs/marbert.yaml` is already in the repo.
+Done: `src/models/marbert.py` is in the repo and registered. On Kaggle, `notebooks/marbert_real.ipynb` runs steps 5 to 7 for MARBERT in one session (tuning, 3 seeds, the disguised test, both fine-tunes) and packs the results.
 
 ### Register both
 
@@ -289,7 +266,7 @@ On Kaggle, the CNN-BiLSTM does steps 6 and 7 in `notebooks/cnn_bilstm_aravec_dis
 zip -r results.zip results
 ```
 
-This includes the saved models, so the MARBERT zip will be large (9 models of about 650 MB). If it is too large, keep only seed 1 of the clean `.pt` files, which step 10 needs.
+This includes the saved models. For MARBERT (9 models of about 650 MB) keep only the seed 1 clean `.pt`, which step 10 needs; `marbert_real.ipynb` does this for you.
 
 **Commit** `results/tables/runs.csv`, `results/tables/robustness.csv`, `results/runs/*.json` and `results/predictions/*.csv`. If GitHub Desktop shows a conflict in one of the tables, keep both sets of rows.
 

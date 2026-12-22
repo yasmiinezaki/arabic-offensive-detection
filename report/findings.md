@@ -56,9 +56,27 @@ Source: `results/tables/tuning.csv` (recipe `shared`), log `results/logs/shared_
 - **Chosen setting: learning rate 0.003, dropout 0.5.** The same setting Almolhis & Alhazmi 2026 selected for their BiLSTM on the hate-speech task (L-HSAB), a consistency point worth mentioning.
 - The faster learning rate peaks at epoch 1 and then overfits; early stopping keeps the best epoch.
 - The top two settings differ by 0.8 points on a single seed; the team rule is to take the top one.
-- Status: final 3-seed runs (`shared_osact5_bilstm_full_seed{1,2,3}`) not run yet.
+- Data check: the files used match the team's fingerprints (`data/fingerprints.json`), the same check every model's runs pass.
 
-## 4. Preliminary BiLSTM results (recipe `prelim`)
+## 4. Final BiLSTM results (recipe `shared`)
+
+Source: `results/tables/runs.csv` rows with `recipe == "shared"`, files `results/runs/shared_osact5_bilstm_full_seed{1,2,3}.json`, logs `results/logs/shared_osact5_bilstm_full_seed*.log`. Trained on full OSACT 2022 (7,100 tweets) on CPU, learning rate 0.003, dropout 0.5, all other settings from the shared recipe.
+
+| Test set | Macro-F1 | Offensive-F1 | Accuracy |
+|---|---|---|---|
+| OSACT 2022 test | **0.795 ± 0.010** | 0.726 ± 0.013 | 0.819 ± 0.010 |
+| L-HSAB (unseen dataset and dialect) | **0.664 ± 0.049** | 0.654 ± 0.028 | 0.665 ± 0.049 |
+
+Per seed (macro-F1, OSACT 2022 / L-HSAB): seed 1 0.785 / 0.608, seed 2 0.796 / 0.696, seed 3 0.805 / 0.688.
+
+Observations:
+- **Seed 1 reproduces tuning exactly:** best val macro-F1 0.8149, the same as its tuning try, so runs are deterministic.
+- **Best epoch 1-2, runs stop after 4-5 epochs**, about 64-74 s of training each on CPU (plus about 33 s to load AraVec).
+- **The shared recipe is slightly better than the preliminary one** on OSACT 2022 (0.795 vs 0.787) and L-HSAB (0.664 vs 0.640), with about a third of the training time.
+- **Going from OSACT 2022 to L-HSAB costs about 13 points**, and the result depends strongly on the seed (0.61-0.70).
+- **L-HSAB errors are mostly false alarms again:** the models flag 1,348-1,943 of 3,570 normal tweets as offensive, but miss only 307-432 of 2,172 offensive ones. Seed 1, the weakest, has the most false alarms (1,943).
+
+## 5. Preliminary BiLSTM results (recipe `prelim`)
 
 Source: `results/tables/runs.csv` rows with `recipe == "prelim"`, files `results/runs/prelim_*.json`, logs `results/logs/prelim_*.log`. Trained on CPU. **Not the final recipe:** use these only as preliminary evidence, labelled as such.
 
@@ -79,36 +97,38 @@ Observations:
 - Best epochs: full-data runs peaked at epoch 2-3 on OSACT 2022 and 6-10 on OSACT 2020; some low-data runs as late as epoch 17-18.
 - Training time: about 2.5-4 min per full-data run on CPU, plus about 33 s to load AraVec. No BiLSTM speed benchmark yet: the only `src/benchmark.py` run so far was a code test on small CNN-BiLSTM checkpoints (about 1 ms per tweet on CPU), not for reporting. The final timing must be run for all models on one machine.
 
-## 5. Preview: BiLSTM on disguised tweets (recipe `prelim`)
+## 6. BiLSTM on disguised tweets (recipe `shared`)
 
-Source: a test run of `src/robustness.py` on the 3 `prelim_osact5_bilstm_full_seed*` checkpoints, OSACT 2022 test only, outside the repo (not saved). **Re-run on the `shared` checkpoints for the report.**
+Source: `results/tables/robustness.csv` rows with `run` starting `shared_osact5_bilstm`, per-tweet predictions in `results/predictions/shared_osact5_bilstm_full_seed*__*.csv`, log `results/logs/shared_robustness_bilstm.log`. Made by `src/robustness.py` with disguise seed 1, the same disguised tweets every model gets.
 
-Macro-F1, mean of 3 seeds (clean: 0.787):
+Macro-F1, mean of the 3 final models:
 
-| Trick | 20% of words | 50% of words | `<unk>` rate at 50% | Tweets still changed after cleaning (50%) |
-|---|---|---|---|---|
-| Swapped letters | 0.763 | 0.708 | 0.30 | 89% |
-| Look-alike letter | 0.770 | 0.719 | 0.28 | 90% |
-| Space inside word | 0.761 | 0.732 | 0.11 | 92% |
-| Dot inside word | 0.768 | 0.734 | 0.09 | 92% |
-| Digit for letter | 0.769 | 0.748 | 0.11 | 77% |
-| Tatweel (sanity check) | 0.787 | 0.787 | 0.10 | 0% |
+| Trick | OSACT 2022, 20% | OSACT 2022, 50% | L-HSAB, 20% | L-HSAB, 50% | `<unk>` rate at 50% (OSACT 2022 / L-HSAB) |
+|---|---|---|---|---|---|
+| None (clean) | 0.795 | – | 0.664 | – | 0.10 / 0.18 |
+| Swapped letters | 0.775 | **0.720** | 0.630 | **0.554** | 0.30 / 0.42 |
+| Look-alike letter | 0.781 | 0.731 | 0.630 | 0.564 | 0.28 / 0.41 |
+| Space inside word | 0.773 | 0.741 | 0.638 | 0.608 | 0.11 / 0.16 |
+| Dot inside word | 0.772 | 0.745 | 0.652 | 0.629 | 0.09 / 0.12 |
+| Digit for letter | 0.780 | 0.756 | 0.653 | 0.633 | 0.11 / 0.17 |
+| Tatweel (sanity check) | 0.795 | 0.795 | 0.664 | 0.664 | 0.10 / 0.18 |
 
 Observations:
-- The BiLSTM loses up to about 8 points at 50% of words. Swaps and look-alike letters hurt most, and they are the tricks that turn words into `<unk>`.
-- Splitting tricks (space, dot) hurt without raising `<unk>`: the pieces are often short known words.
-- The tatweel sanity check behaves as designed: cleaning undoes it, so the score does not move.
-- This already fits hypothesis H4 ("depends on the trick"); the MARBERT comparison decides the main question.
-- Digit trick: in the middle of a word our cleaning **splits the word** (`واحد` → `وا د`); at the start the letter is lost. The effect comes from our cleaning, which deletes digits, not from the model.
+- **Disguises cost the BiLSTM up to 7.5 points on OSACT 2022 and 11 points on L-HSAB** at 50% of words. Seed-to-seed variation on OSACT 2022 is small (std ≤ 0.008, one 0.023), so the drops are larger than the noise.
+- **Swapped and look-alike letters hurt most**, and they are the tricks that turn known words into `<unk>` (the `<unk>` rate roughly triples on OSACT 2022).
+- **Splitting tricks (space, dot) hurt without raising `<unk>`**: the pieces are often short known words, so the meaning is lost without the word becoming unknown.
+- **Digit for letter hurts least**, partly because only about 24% of words contain a letter it can replace (vs about 50% for the other tricks at share 0.5). In the middle of a word our cleaning deletes the digit and **splits the word** (`واحد` → `وا د`); at the start the letter is lost. So part of this effect comes from our cleaning, not the model.
+- **The tatweel sanity check works as designed:** cleaning removes it, so scores do not move.
+- This fits hypothesis H4 ("depends on the trick"). The MARBERT comparison (`src/gap_analysis.py`) decides the main question.
 
-## 6. Recipe choice: literature notes
+## 7. Recipe choice: literature notes
 
 - **Main recipe: Almolhis & Alhazmi 2026** (Electronics 15(23) 5550): the only paper we found that compares a BiLSTM with MARBERT under one protocol, with full settings: 3 seeds, batch size 64, class-weighted loss, max length 64, learning rate {0.001, 0.003} × dropout {0.25, 0.5} chosen on val, up to 20 epochs with patience 3; MARBERT: AdamW, learning rate 2e-5, batch size 32, 3 epochs, 10% warm-up, weight decay 0.01. Their task data is L-HSAB (3 classes); they use random, not AraVec, embeddings. Their results: MARBERT 0.798, BiLSTM 0.618 ± 0.024, best small model (SVM on character n-grams) 0.700. Code and splits on Zenodo.
 - **Abu Farha & Magdy 2020** (SMASH, OSACT 2020): BiLSTM 0.896 and CNN-BiLSTM 0.901 on the official **dev** split; their best system 0.877 on the official test split (5th of 14). Settings: Adam, learning rate 0.0001, 128 LSTM cells, dropout 0.2 + recurrent dropout 0.2, CNN 300 filters of size 3. Mazajak word vectors.
 - **Mubarak et al. 2021** (the OSACT 2020 data authors): AraBERT 83.2 F1, Mazajak + SVM 79.7, AraVec + SVM 76.4, with 5-fold cross-validation (not comparable with a fixed split). Mazajak vectors beat AraVec in their comparison.
 - **Husain & Uzuner 2022** (ACM TALLIP, paywalled; abstract only): preprocessing helps traditional classifiers but not BERT-based ones. It studies cleaning steps, not spelling disguises, so it does not affect our novelty claim. Useful to cite for "cleaning affects model families differently".
 
-## 7. Limitations to state
+## 8. Limitations to state
 
 - Test set = official dev split (OSACT 2022, OSACT 2020), so no direct comparison with shared-task scores.
 - L-HSAB changes dataset and dialect together.
@@ -118,11 +138,11 @@ Observations:
 - The bootstrap ranges cover the choice of test tweets, not training seeds; report the std over seeds as well.
 - Training times were measured on CPU for the BiLSTM; state the hardware for each model.
 
-## 8. Open items
+## 9. Open items
 
-- [ ] BiLSTM final runs with the shared recipe (learning rate 0.003, dropout 0.5), seeds 1-3.
+- [x] BiLSTM final runs with the shared recipe (learning rate 0.003, dropout 0.5), seeds 1-3, and its disguised-tweet test.
 - [ ] GRU and MARBERT model files (`src/models/gru.py`, `src/models/marbert.py`), then tuning and final runs.
 - [ ] CNN-BiLSTM tuning and final runs.
-- [ ] `src/robustness.py` and `src/gap_analysis.py` on all `shared` checkpoints.
+- [ ] `src/robustness.py` on the other `shared` checkpoints, then `src/gap_analysis.py`.
 - [ ] Timing benchmark for all models on one machine.
 - [ ] Decide whether to use the OSACT 2020 official test labels.

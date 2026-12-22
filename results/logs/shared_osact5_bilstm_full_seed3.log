@@ -1,0 +1,12 @@
+Run: shared_osact5_bilstm_full_seed3
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test, lhsab_test)
+  sizes: train=7100, val=1775, test=1264, lhsab=5742
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5223  dev macro-F1 0.8043
+  epoch 2: loss 0.3445  dev macro-F1 0.8129
+  epoch 3: loss 0.1721  dev macro-F1 0.7942
+  epoch 4: loss 0.0689  dev macro-F1 0.7799
+  epoch 5: loss 0.029  dev macro-F1 0.7792
+  early stopping
+  test: macro-F1 0.8051  offensive-F1 0.7402
+  lhsab: macro-F1 0.6878  offensive-F1 0.6616

@@ -10,9 +10,9 @@ aravec_top_n: 50000      # also add the 50k most frequent AraVec words (helps lo
 hidden_size: 128         # per direction, so the BiLSTM output has 256 features
 num_layers: 1            # fixed by the training recipe
 
-# Chosen on the val set with src/tune.py. Replace the two values below with the winners.
-learning_rate: 0.001
-dropout: 0.25            # before the output layer
+# Chosen on the val set with src/tune.py (results/tables/tuning.csv, seed 1): best of the 4 tries.
+learning_rate: 0.003
+dropout: 0.5             # before the output layer
 tune:
   learning_rate: [0.001, 0.003]
   dropout: [0.25, 0.5]

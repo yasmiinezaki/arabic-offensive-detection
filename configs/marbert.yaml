@@ -1,0 +1,13 @@
+model: marbert
+pretrained: UBC-NLP/MARBERT
+
+batch_size: 32
+epochs: 5
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_len: 128             # word pieces, not words
+
+# Chosen on the val set with src/tune.py. Replace the value below with the winner.
+learning_rate: 0.00002
+tune:
+  learning_rate: [0.00001, 0.00002]

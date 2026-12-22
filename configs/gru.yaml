@@ -1,0 +1,17 @@
+model: gru
+
+# Same embedding settings as the other two small models, so they differ only in the network.
+embedding_path: embeddings/aravec/full_uni_cbow_300_twitter.mdl
+embedding_dim: 300
+freeze_embeddings: false
+min_word_count: 2        # training words seen fewer times get <unk>, unless AraVec knows them
+aravec_top_n: 50000      # also add the 50k most frequent AraVec words (helps L-HSAB)
+
+hidden_size: 128
+
+# Chosen on the val set with src/tune.py. Replace the two values below with the winners.
+learning_rate: 0.001
+dropout: 0.25            # before the output layer
+tune:
+  learning_rate: [0.001, 0.003]
+  dropout: [0.25, 0.5]

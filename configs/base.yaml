@@ -6,11 +6,11 @@ val_size: auto           # auto | full | a number. auto = full val for full data
 seed: 1
 
 batch_size: 64
-epochs: 50               # maximum; early stopping usually ends RNN runs much sooner
+epochs: 20               # maximum; early stopping usually ends RNN runs much sooner
 learning_rate: 0.001
 weight_decay: 0.0
 warmup_ratio: 0.0        # 0 = no learning-rate warm-up. Warm-up/decay are spread over `epochs`,
                          # so a model using warm-up (e.g. MARBERT) should also set its own epochs (e.g. 5)
-patience: 5              # stop after this many epochs with no val macro-F1 gain (best epoch is kept)
+patience: 3              # stop after this many epochs with no val macro-F1 gain (best epoch is kept)
 class_weights: true      # weight the loss so the rare offensive class counts more
 max_len: 64              # max tokens per tweet

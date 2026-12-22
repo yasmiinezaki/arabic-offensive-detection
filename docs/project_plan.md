@@ -1,17 +1,19 @@
-# Project Plan: Lightweight Arabic Offensive Tweet Detection
+# Project Plan: Arabic Offensive Tweet Detection under Disguised Spelling
 
 ## 1. Overview
 
-- **Title:** Lightweight sequence models for real-time Arabic offensive tweet detection
+- **Title:** Does MARBERT keep its lead when offensive Arabic tweets are disguised? A comparison with small sequence models
+- **Main question:** Does MARBERT's accuracy advantage over small recurrent models survive when Arabic words are disguised by spelling tricks, and for which tricks does it shrink or reverse?
 - **Course option:** D3, a new comparison of at least 4 literature models on the same datasets, with at least 3 sequence models
-- **Aim:** compare small recurrent models with a large Arabic Transformer for detecting offensive Arabic tweets, measuring accuracy, speed and memory, with full and with limited labelled data
+- **Aim:** train three small recurrent models and MARBERT on clean tweets, test all of them on clean and disguised copies of the same tweets, and compare accuracy, speed and memory
 
 ## 2. Motivation
 
 - Social media platforms must detect aggression and foul language as posts arrive.
 - The most accurate Arabic models (AraBERT, MARBERT) have about 135-160M parameters and are slow on CPU.
 - Real-time Arabic detection is described as "still in its infancy", and published studies report no latency figures ([Allwaibed et al., 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12571721/)).
-- Labelled offensive-language data is expensive to create, so models that work with few labels are valuable.
+- People change the spelling of words to get past automatic filters. In political Arabic Facebook posts, letter replacement made up 41% of these tricks and splitting words 30% [17].
+- Models are normally compared on clean test tweets only, so their scores may not show how they behave on disguised text.
 
 ## 3. Literature review
 
@@ -20,9 +22,10 @@
 - **BERT beats RNNs on accuracy.** Fine-tuned Arabic BERTs score about 7-19 macro-F1 points higher than RNNs with word vectors on hard tasks, but only about 2 points on large, simple binary tasks [1], [2].
 - **Shared-task winners are all Transformers.** On OSACT 2022 the best offensive-detection score was 0.852 macro-F1 [3].
 - **Small models are much faster.** Distilled or small models run about 7x faster on CPU and lose only 1-2 F1 points on their own test data [5], [6].
-- **LLMs are not the answer for real-time use.** Prompted GPT models score below fine-tuned Arabic BERTs and are far slower and more costly [8], [9], [10].
-- **Few labels can be enough.** With well-chosen examples, about 170 labels reached 90% of full-data F1 in English [7].
-- **Cost is rarely measured.** A 2025 review found no Arabic study that reports latency or model size [11].
+- **LLMs are not the answer for real-time use.** Prompted GPT models score below fine-tuned Arabic BERTs and are far slower and more costly [7], [8], [9].
+- **Spelling changes can reverse the ranking in English.** BERT led a word-level BiLSTM by 11 accuracy points on clean text, but was 13 points behind after one-letter attacks [18].
+- **In Arabic the evidence is mixed.** MARBERT fell from 99 to 86 on sentiment tweets with look-alike letters, while AraBERT fell from 94 to 0 [19]. In a separate study, a word-level Arabic BiLSTM fell from 80 to about 54.5 after changing one letter [20].
+- **Cost is rarely measured.** A 2025 review found no Arabic study that reports latency or model size [10].
 
 ### Key papers
 
@@ -34,41 +37,48 @@
 | 4 | Almolhis & Alhazmi, 2026 | CPU speed and energy benchmark of SVM, fastText, CNN, BiLSTM and MARBERT, incl. L-HSAB | MARBERT 0.798 vs best small model 0.700; MARBERT uses ~3,000x more energy (estimated) |
 | 5 | Tillmann et al., 2024 (preprint) | Distilled a 4-layer model for hate and profanity detection | 9.4 ms vs 63.7 ms per post on CPU |
 | 6 | Chvasta et al., 2022 | Distilled BERT (110M) into a CNN (8M) for toxicity | Same accuracy on test data, much worse on harder tests |
-| 7 | Kirk et al., 2022 | Active learning for abusive language with few labels | 90% of full F1 with ~170 labels |
-| 8 | Abdelali et al., 2024 (LAraBench) | GPT-4 vs fine-tuned models on Arabic offensive and hate tasks | Offensive 0.874 vs 0.905; hate 0.644 vs 0.823 |
-| 9 | Khondaker et al., 2023 (GPTAraEval) | ChatGPT vs MARBERTv2 on Arabic tasks | Offensive 60-74 vs 97.4 macro-F1 |
-| 10 | Tereshchenko & Hämäläinen, 2025 (preprint) | Speed and cost of DistilBERT vs GPT models for toxic chat | 100 ms vs ~800 ms per message; $5 vs ~$1,500 per 1M messages |
-| 11 | Allwaibed et al., 2025 | Review of 35 Arabic cyberbullying studies | No study reports latency or model size |
+| 7 | Abdelali et al., 2024 (LAraBench) | GPT-4 vs fine-tuned models on Arabic offensive and hate tasks | Offensive 0.874 vs 0.905; hate 0.644 vs 0.823 |
+| 8 | Khondaker et al., 2023 (GPTAraEval) | ChatGPT vs MARBERTv2 on Arabic tasks | Offensive 60-74 vs 97.4 macro-F1 |
+| 9 | Tereshchenko & Hämäläinen, 2025 (preprint) | Speed and cost of DistilBERT vs GPT models for toxic chat | 100 ms vs ~800 ms per message; $5 vs ~$1,500 per 1M messages |
+| 10 | Allwaibed et al., 2025 | Review of 35 Arabic cyberbullying studies | No study reports latency or model size |
+| 17 | Hosny & Nasef, 2025 | How users disguise Arabic words on Facebook | Replacement 41%, splitting 30%, addition 12% |
+| 18 | Pruthi et al., 2019 | BERT vs word BiLSTM under spelling attacks, English | BERT 90.3 to 45.8, BiLSTM 79.2 to 58.6 (accuracy) |
+| 19 | Alajmi et al., 2026 (preprint) | Attacks on Arabic Transformers, sentiment tweets | Look-alike letters: MARBERT 99 to 86 (accuracy) |
+| 20 | Alshemali & Kalita, 2021 | One-letter changes on Arabic word-level models | BiLSTM 80 to about 54.5 (accuracy) |
+| 21 | Alshahrani & Aksoy, 2025 | Attacks on MARBERTv2 + BiGRU, OSACT 2020 | Offensive macro-F1 93 to 87 |
 
 ### Research gap
 
-- No study compares GRU, BiLSTM and CNN-BiLSTM with MARBERT on the same Arabic offensive tweet data over several runs.
-- No study measures CPU speed, memory and model size next to macro-F1. The closest work [4] only estimates costs and uses one offensive dataset.
-- No study tests these models with only 500 or 1,000 labelled Arabic tweets.
-- This project fills these gaps.
+- To our knowledge, no published study applies the same spelling disguises to both word-embedding recurrent models and MARBERT on the same Arabic offensive tweets and reports the gap for each disguise type.
+- The closest Arabic work [21] attacks a Transformer with recurrent layers on top, not a separate small recurrent model.
+- No study we found measures CPU speed, memory and model size next to accuracy on disguised Arabic text. The closest cost benchmark [4] uses clean text and only estimates energy.
 
 Numbers in brackets refer to the reference list in Section 12.
 
 ## 4. Research questions
 
-- **RQ1:** How much macro-F1 do small recurrent models lose compared with MARBERT?
-- **RQ2:** How much faster and smaller are they at prediction time on CPU?
-- **RQ3:** Which models stay accurate when trained on only 500 or 1,000 labelled tweets?
-- **RQ4:** How well do the models perform on tweets from a dataset they were not trained on?
-  - L-HSAB is mostly Levantine, while OSACT is mostly Gulf and Egyptian, so RQ4 measures a change of dataset *and* dialect together. We report it as one combined shift and do not try to separate the two.
+**Gap** = macro-F1 of MARBERT minus macro-F1 of the small model.
+
+- **RQ1 (main):** Does MARBERT's lead over the small recurrent models survive disguised spelling, and for which tricks does it shrink or reverse?
+- **RQ2:** Why? How does each trick change what the models see: more unknown words (`<unk>`) for the recurrent models, more word pieces for MARBERT?
+- **RQ3:** Does the same pattern appear on L-HSAB, a dataset none of the models was trained on?
+  - L-HSAB is mostly Levantine, while OSACT is mostly Gulf and Egyptian, so this is a change of dataset *and* dialect together. We report it as one combined shift.
+- **RQ4:** What does MARBERT's accuracy cost in CPU time, memory and size, and is it worth it on disguised text?
 
 ## 5. Scope
 
 - Task: binary classification, **offensive** vs **not offensive**.
 - Dialect is not used as a feature, a data split or a reported result.
 - Hate-speech and fine-grained labels are not part of the main task.
+- Models are trained on clean tweets only. Training on disguised tweets is future work.
+- Training with only 500 or 1,000 tweets is no longer a research question. The BiLSTM runs already finished for it used older training settings. They stay in the repo as extra results and are not compared with the new runs.
 
 ## 6. Datasets
 
 | Dataset | Size | Labels | Role |
 |---|---|---|---|
 | [OSACT 2022 (OSACT5)](https://aclanthology.org/2022.osact-1.20) | 12,698 tweets, official 70/10/20 split | offensive ~35%, hate speech ~11% | Main dataset |
-| [OSACT 2020 (OSACT4)](https://lrec2020.lrec-conf.org/media/proceedings/Workshops/Books/OSACT2020book.pdf) | 10,000 tweets, official 70/10/20 split | offensive ~20%, hate speech ~5% | Second dataset |
+| [OSACT 2020 (OSACT4)](https://lrec2020.lrec-conf.org/media/proceedings/Workshops/Books/OSACT2020book.pdf) | 10,000 tweets, official 70/10/20 split | offensive ~20%, hate speech ~5% | Optional extra test set |
 | [L-HSAB](https://aclanthology.org/W19-3512/) | 5,846 tweets | normal 3,650 / abusive 1,728 / hate 468 | Unseen-data test set |
 
 - All three datasets are released with tweet text. We use the copies on the Hugging Face Hub (`arbml/osact5_hatespeech`, `arbml/OSACT4_hatespeech`, `arbml/L_HSAB`).
@@ -87,24 +97,29 @@ Numbers in brackets refer to the reference list in Section 12.
 |---|---|---|---|
 | M1 | GRU + AraVec embeddings | Sequence (RNN) | Smallest recurrent model |
 | M2 | BiLSTM + AraVec embeddings | Sequence (RNN) | Standard recurrent model |
-| M3 | CNN-BiLSTM + AraVec embeddings | Sequence (CNN + RNN) | Mazajak-style hybrid [16]; CNN finds local word patterns, BiLSTM reads word order |
-| M4 | MARBERT, fine-tuned | Transformer | Accuracy upper bound; pretrained on 1B Arabic tweets [15] |
-| M5 (optional) | Small or distilled BERT, or small Mamba | Transformer / state-space | Middle point between M1-M3 and M4 |
+| M3 | CNN-BiLSTM + AraVec embeddings | Sequence (CNN + RNN) | Mazajak-style hybrid [15]; CNN finds local word patterns, BiLSTM reads word order |
+| M4 | MARBERT, fine-tuned | Transformer | Accuracy upper bound; pretrained on 1B Arabic tweets [14] |
+| M5 (optional) | Small or distilled Arabic BERT, or small Mamba | Transformer / state-space | Middle point between M1-M3 and M4 in size, speed and accuracy. Only if M1-M4 are finished |
 
-- AraVec [17]: pretrained Arabic word2vec embeddings trained on tweets (we use Twitter, CBOW, 300 dimensions, unigrams).
+- AraVec [16]: pretrained Arabic word2vec embeddings trained on tweets (we use Twitter, CBOW, 300 dimensions, unigrams).
 - M1-M3 share the same tokenizer, preprocessing, embeddings and data splits.
-- M1-M3 use 1-2 layers and 128 hidden units.
+- M1-M3 use 1 layer and 128 hidden units (training settings: Section 9, *Training recipe*).
+- M1-M3 read whole words, so a disguised word can become unknown. M4 cuts unknown words into smaller known pieces.
 
 ## 8. Evaluation metrics
 
 - **Accuracy metrics:** macro-F1 (primary), F1 of the offensive class, accuracy, confusion matrix.
+- **Robustness metrics:**
+  - drop in macro-F1 from clean to disguised tweets, per model and trick
+  - gap (MARBERT minus small model) and its change from clean to disguised tweets, with a 95% range from a paired bootstrap over the test tweets
+  - share of tweets that still differ after text cleaning, `<unk>` rate (M1-M3) and word pieces per tweet (M4)
 - **Cost metrics:**
   - number of parameters and model file size (MB)
   - CPU latency per tweet, batch size 1 (the real-time case)
   - GPU throughput, tweets per second at batch size 64
   - peak memory during prediction
   - training time
-- Every setting is run with 3 random seeds and reported as mean ± standard deviation.
+- Every model is trained with 3 random seeds and reported as mean ± standard deviation.
 - For M1-M3 we also report the vocabulary OOV rate (words AraVec does not know) and, per test set, the share of words that become `<unk>`.
 - CPU latency is measured from the raw tweet, so it includes text cleaning, which every model needs in real use.
 
@@ -116,29 +131,94 @@ The step numbers are also used in the code comments.
 2. **Download** the three datasets from the Hugging Face Hub.
 3. **Splits and duplicate checks.** Map labels to offensive / not offensive, make the train / val / test splits described in Section 6, remove duplicates and test tweets seen in any train or val split (including across datasets), and save size and class-share statistics.
 4. **Text normalisation**, the same for all models: remove diacritics and tatweel; unify alef, ya and ta marbuta forms; replace URLs and mentions with `URL` and `@USER`; reduce letters repeated 3+ times to 2; remove Latin words and digits; split hashtags into words; keep punctuation and emojis as separate tokens.
-5. **Low-data samples.** For 500 and 1,000 labelled tweets, draw a stratified sample of train for each seed. The val set is shrunk to a quarter of that size (125 and 250 tweets), so the total label budget stays realistic.
-6. **Vocabulary and AraVec** (M1-M3). The vocabulary contains training words seen at least twice, training words that AraVec knows, and the 50,000 most frequent AraVec words, so that words missing from a small training set or used only in another dialect are not all unknown.
+5. **Disguised test copies** (`src/disguise.py`). Each trick makes one small change to a word in the **raw** tweet, before cleaning. Words are chosen at random, 20% or 50% of the Arabic words with 3+ letters. Every model gets identical text.
+
+   | Trick | Example | After our cleaning |
+   |---|---|---|
+   | Look-alike letter | كلب → كلت | stays |
+   | Dot inside the word | كلب → ك.لب | word is split, the dot is its own token |
+   | Number for a letter | حمار → 7مار | the letter is lost |
+   | Swapped letters | حمار → حامر | stays |
+   | Space inside the word | كلب → ك لب | word is split |
+   | Tatweel (sanity check) | كلب → كـلب | undone, so scores must not change |
+
+6. **Vocabulary and AraVec** (M1-M3). The vocabulary contains training words seen at least twice, training words that AraVec knows, and the 50,000 most frequent AraVec words, so that words missing from the training set or used only in another dialect are not all unknown.
 7. **Models** M1-M4 (and optionally M5), all using the same splits and preprocessing.
-8. **Training.** Each model on OSACT 2022 and OSACT 2020, with full / 1,000 / 500 training tweets and seeds 1, 2, 3. Class-weighted loss and early stopping on val macro-F1.
-9. **Testing** on the model's own test set and on L-HSAB.
-10. **Efficiency benchmark** of the full-data models on one machine: size, CPU latency per tweet (batch size 1, one thread), peak memory, GPU throughput (batch size 64).
-11. **Analysis and report**: answer RQ1-RQ4 with tables and plots.
+8. **Training.** Choose the learning rate and dropout on the val set, then train each model on the full OSACT 2022 training set, clean tweets, seeds 1, 2, 3: 4 models x 3 seeds = 12 runs. All settings are in *Training recipe* below.
+9. **Testing** on OSACT 2022 and L-HSAB: clean tweets (`src/run.py`), then the disguised copies (`src/robustness.py`). No retraining.
+10. **Efficiency benchmark** on one machine: size, CPU latency per tweet (batch size 1, one thread), peak memory, GPU throughput (batch size 64).
+11. **Gap analysis and report** (`src/gap_analysis.py`): answer RQ1-RQ4 with tables and plots.
 
-## 10. Expected outcomes
+The commands for every step are in [step_by_step.md](step_by_step.md).
 
-- MARBERT is expected to give the highest macro-F1; shared-task winners reached about 0.85 (OSACT 2022) and 0.90 (OSACT 2020) on the official test splits (ours is the official dev split, see Section 6).
-- The recurrent models are expected to be a few points lower but many times smaller and faster on CPU.
-- The low-data experiments show whether this gap grows or shrinks with fewer labels.
+### Training recipe
+
+The settings follow published work, mainly the closest benchmark [4], which also compares a BiLSTM with MARBERT on Arabic text.
+
+**All 4 models**
+
+| Setting | Value | Source |
+|---|---|---|
+| Loss | Class-weighted | [4] |
+| Seeds | 3 (1, 2, 3) | [4] |
+| Gradient clipping | 1.0 | [22] |
+| Epoch we keep | Best val macro-F1 | Our choice, the same for every model |
+
+**GRU, BiLSTM, CNN-BiLSTM (M1-M3)**
+
+| Setting | Value | Source |
+|---|---|---|
+| Network | 1 layer, 128 units (per direction), max-pooling | [4] |
+| CNN part (M3 only) | 300 filters of size 3 | [23] |
+| Word vectors | AraVec, 300 dimensions | [1] |
+| Word vectors updated in training | Yes | Our choice |
+| Optimizer and batch size | Adam, 64 | [4] |
+| Epochs | Up to 20, stop after 3 without improvement on val | [4] |
+| Maximum length | 64 words | [4] |
+| Learning rate | Chosen on val: 0.001 or 0.003 | [4] |
+| Dropout | Chosen on val: 0.25 or 0.5 | [4] |
+
+**MARBERT (M4)**
+
+| Setting | Value | Source |
+|---|---|---|
+| Optimizer | AdamW, weight decay 0.01, 10% warm-up | [4] |
+| Batch size | 32 | [4] |
+| Learning rate | Chosen on val: 0.00001 or 0.00002 | 0.00001 in [24], 0.00002 in [4] |
+| Epochs | Up to 5 | [25]; [4] uses 3 |
+| Maximum length | 128 word pieces | [25]; [4] uses 64 |
+
+**How the settings are chosen**
+
+1. **Tune with seed 1, looking only at val macro-F1:** 4 runs for each small model and 2 for MARBERT, 14 in total.
+2. **Lock the settings.** Nobody changes them after this.
+3. **Final runs:** 4 models x 3 seeds = 12, including the BiLSTM again, because its first runs used older settings.
+
+MARBERT's authors [14] fine-tuned with a much smaller learning rate (0.000002) for 25 epochs. We do not follow this because it needs about 5 times more training, and we state it in the report.
+
+## 10. Possible outcomes
+
+| Outcome | What we would see | What it would mean |
+|---|---|---|
+| Lead holds | Gap stays about the same | MARBERT's extra cost still buys accuracy on disguised text |
+| Lead shrinks or reverses | Gap falls, or drops below zero | Clean test scores oversell MARBERT |
+| Lead grows | Small models fall faster | Whole-word vectors are the weak point |
+| Depends on the trick | Gap moves differently per trick | The type of disguise matters more than the model family |
+
+- Every outcome answers RQ1. We always report the raw scores next to the gap, because a gap can also shrink when all models fail.
+- The English attacks in [18] search for the most harmful change. Ours are random, so smaller drops are expected.
 
 ## 11. Risks and mitigation
 
 | Risk | Mitigation |
 |---|---|
 | Class imbalance (most tweets are not offensive) | Macro-F1 as main metric, class weights, per-class scores |
-| Obfuscated spelling of offensive words | Letter normalisation, repeated-letter reduction |
+| Disguises are automatic, not written by real users | Use trick types documented for Arabic [17]; state it as a limitation |
+| Random words are disguised, not only the offensive ones | Same text for every model; state it as a limitation |
+| The number trick only fits words with certain letters, so it changes fewer words | Report the share of words really changed for every trick |
 | Words missing from AraVec | Add training words AraVec knows and the 50k most frequent AraVec words to the vocabulary; random initialisation for the rest; report OOV and `<unk>` rates |
 | Unfair speed comparison | Same machine, one CPU thread, warm-up runs, median and p95 over 1,000 tweets, cleaning included for every model |
-| Limited GPU time | MARBERT fine-tuning on 12K tweets fits within free Colab/Kaggle limits |
+| Limited GPU time | MARBERT fine-tuning on 7,100 tweets fits within free Colab/Kaggle limits |
 | Overlapping tweets between datasets | Duplicate check in Step 3 (Section 9) |
 
 ## 12. References
@@ -149,14 +229,22 @@ The step numbers are also used in the code comments.
 4. Almolhis and Alhazmi, "Accuracy, CPU time and estimated energy of lightweight models for Arabic dialectal text classification: A single-core benchmark," *Electronics*, vol. 15, no. 23, 5550, 2026. [Link](https://www.mdpi.com/2079-9292/15/23/5550)
 5. Tillmann, Trivedi, and Bhattacharjee, "Efficient models for the detection of hate, abuse and profanity," arXiv:2402.05624 (preprint), 2024. [Link](https://arxiv.org/abs/2402.05624)
 6. Chvasta et al., "Lost in distillation: A case study in toxicity modeling," *Proc. WOAH*, 2022. [Link](https://aclanthology.org/2022.woah-1.9)
-7. Kirk, Vidgen, and Hale, "Is more data better? Re-thinking the importance of efficiency in abusive language detection with transformers-based active learning," *Proc. TRAC Workshop, COLING*, 2022. [Link](https://aclanthology.org/2022.trac-1.7)
-8. Abdelali et al., "LAraBench: Benchmarking Arabic AI with large language models," *Proc. EACL*, 2024. [Link](https://aclanthology.org/2024.eacl-long.30)
-9. Khondaker et al., "GPTAraEval: A comprehensive evaluation of ChatGPT on Arabic NLP," *Proc. EMNLP*, 2023. [Link](https://aclanthology.org/2023.emnlp-main.16)
-10. Tereshchenko and Hämäläinen, "Efficient toxicity detection in gaming chats: A comparative study of embeddings, fine-tuned transformers and LLMs," arXiv:2510.17924 (preprint), 2025. [Link](https://arxiv.org/abs/2510.17924)
-11. Allwaibed, Anbar, Manickam, and Bintang, "Cyberbullying detection approaches for Arabic texts: A systematic literature review," *Frontiers in Artificial Intelligence*, vol. 8, 2025. [Link](https://pmc.ncbi.nlm.nih.gov/articles/PMC12571721/)
-12. H. Mubarak, K. Darwish, W. Magdy, T. Elsayed, H. Al-Khalifa, "Overview of OSACT4 Arabic Offensive Language Detection Shared Task," *Proc. OSACT4 Workshop, LREC*, 2020. [Link](https://lrec2020.lrec-conf.org/media/proceedings/Workshops/Books/OSACT2020book.pdf)
-13. H. Mulki, H. Haddad, C. Bechikh Ali, H. Alshabani, "L-HSAB: A Levantine Twitter Dataset for Hate Speech and Abusive Language," *Proc. 3rd Workshop on Abusive Language Online*, 2019. [Link](https://aclanthology.org/W19-3512/)
-14. H. Mubarak, A. Rashed, K. Darwish, Y. Samih, A. Abdelali, "Arabic Offensive Language on Twitter: Analysis and Experiments," *Proc. WANLP*, 2021. [Link](https://aclanthology.org/2021.wanlp-1.13)
-15. M. Abdul-Mageed, A. Elmadany, E. M. B. Nagoudi, "ARBERT & MARBERT: Deep Bidirectional Transformers for Arabic," *Proc. ACL*, 2021. [Link](https://aclanthology.org/2021.acl-long.551/)
-16. I. Abu Farha, W. Magdy, "A Comparative Study of Effective Approaches for Arabic Sentiment Analysis," *Information Processing & Management*, 2021. [Link](https://core.ac.uk/download/483869709.pdf)
-17. A. B. Soliman, K. Eissa, S. R. El-Beltagy, "AraVec: A set of Arabic Word Embedding Models for use in Arabic NLP," *Procedia Computer Science*, vol. 117, 2017. [Link](https://github.com/bakrianoo/aravec)
+7. Abdelali et al., "LAraBench: Benchmarking Arabic AI with large language models," *Proc. EACL*, 2024. [Link](https://aclanthology.org/2024.eacl-long.30)
+8. Khondaker et al., "GPTAraEval: A comprehensive evaluation of ChatGPT on Arabic NLP," *Proc. EMNLP*, 2023. [Link](https://aclanthology.org/2023.emnlp-main.16)
+9. Tereshchenko and Hämäläinen, "Efficient toxicity detection in gaming chats: A comparative study of embeddings, fine-tuned transformers and LLMs," arXiv:2510.17924 (preprint), 2025. [Link](https://arxiv.org/abs/2510.17924)
+10. Allwaibed, Anbar, Manickam, and Bintang, "Cyberbullying detection approaches for Arabic texts: A systematic literature review," *Frontiers in Artificial Intelligence*, vol. 8, 2025. [Link](https://pmc.ncbi.nlm.nih.gov/articles/PMC12571721/)
+11. H. Mubarak, K. Darwish, W. Magdy, T. Elsayed, H. Al-Khalifa, "Overview of OSACT4 Arabic Offensive Language Detection Shared Task," *Proc. OSACT4 Workshop, LREC*, 2020. [Link](https://lrec2020.lrec-conf.org/media/proceedings/Workshops/Books/OSACT2020book.pdf)
+12. H. Mulki, H. Haddad, C. Bechikh Ali, H. Alshabani, "L-HSAB: A Levantine Twitter Dataset for Hate Speech and Abusive Language," *Proc. 3rd Workshop on Abusive Language Online*, 2019. [Link](https://aclanthology.org/W19-3512/)
+13. H. Mubarak, A. Rashed, K. Darwish, Y. Samih, A. Abdelali, "Arabic Offensive Language on Twitter: Analysis and Experiments," *Proc. WANLP*, 2021. [Link](https://aclanthology.org/2021.wanlp-1.13)
+14. M. Abdul-Mageed, A. Elmadany, E. M. B. Nagoudi, "ARBERT & MARBERT: Deep Bidirectional Transformers for Arabic," *Proc. ACL*, 2021. [Link](https://aclanthology.org/2021.acl-long.551/)
+15. I. Abu Farha, W. Magdy, "A Comparative Study of Effective Approaches for Arabic Sentiment Analysis," *Information Processing & Management*, 2021. [Link](https://core.ac.uk/download/483869709.pdf)
+16. A. B. Soliman, K. Eissa, S. R. El-Beltagy, "AraVec: A set of Arabic Word Embedding Models for use in Arabic NLP," *Procedia Computer Science*, vol. 117, 2017. [Link](https://github.com/bakrianoo/aravec)
+17. Hosny and Nasef, "Lexical algorithmic resistance: Tactics of deceiving Arabic content moderation algorithms on Facebook," 2025. [Link](https://api.repository.cam.ac.uk/server/api/core/bitstreams/ece27ce7-0608-44d2-85a2-9d6fa4e653a6/content)
+18. Pruthi, Dhingra, and Lipton, "Combating adversarial misspellings with robust word recognition," *Proc. ACL*, 2019. [Link](https://arxiv.org/abs/1905.11268)
+19. Alajmi, Salman, and Ahmad, "Evaluation of adversarial robustness in Arabic language models," arXiv:2607.25814 (preprint), 2026. [Link](https://arxiv.org/abs/2607.25814)
+20. Alshemali and Kalita, "Character-level adversarial examples in Arabic," 2021. [Link](https://lin-web.clarkson.edu/class/cs607/cs607.fa2022/alshahsf/Alshemali-and-Kalita-2021.pdf)
+21. Alshahrani and Aksoy, "Adversarially robust multitask learning for offensive and hate speech detection in Arabic text," *Applied Sciences*, vol. 15, no. 17, 9602, 2025. [Link](https://www.mdpi.com/2076-3417/15/17/9602)
+22. M. Mosbach, M. Andriushchenko, D. Klakow, "On the Stability of Fine-Tuning BERT: Misconceptions, Explanations, and Strong Baselines," *Proc. ICLR*, 2021. [Link](https://arxiv.org/abs/2006.04884)
+23. I. Abu Farha, W. Magdy, "Multitask Learning for Arabic Offensive Language and Hate-Speech Detection," *Proc. OSACT4 Workshop, LREC*, 2020. [Link](https://aclanthology.org/2020.osact-1.14)
+24. S. Alzu'bi, T. Castro Ferreira, L. Pavanelli, M. Al-Badrashiny, "aiXplain at Arabic Hate Speech 2022: An Ensemble Based Approach to Detecting Offensive Tweets," *Proc. OSACT5 Workshop, LREC*, 2022. [Link](https://aclanthology.org/2022.osact-1.28.pdf)
+25. F. Husain, O. Uzuner, "Fine-Tuning Approach for Arabic Offensive Language Detection System: BERT-Based Model," arXiv:2203.03542 (preprint), 2022. [Link](https://arxiv.org/abs/2203.03542)

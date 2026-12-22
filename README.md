@@ -1,8 +1,9 @@
-# Lightweight Arabic Offensive Tweet Detection
+# Arabic Offensive Tweet Detection under Disguised Spelling
 
-Comparing small sequence models (GRU, BiLSTM, CNN-BiLSTM with AraVec embeddings) with MARBERT for real-time Arabic offensive tweet detection. We report macro-F1 together with CPU latency, memory and model size, using full and low-data (500 / 1,000 tweets) training sets.
+Does MARBERT's accuracy lead over small sequence models (GRU, BiLSTM, CNN-BiLSTM with AraVec embeddings) survive when Arabic words are disguised by spelling tricks? We train on clean tweets, test every model on clean and disguised copies of the same tweets, and report macro-F1 together with CPU latency, memory and model size.
 
 - Project plan: [docs/project_plan.md](docs/project_plan.md)
+- **Step-by-step instructions (data, training, testing): [docs/step_by_step.md](docs/step_by_step.md)**
 - Framework guide: [docs/framework_guide.md](docs/framework_guide.md)
 
 ## Repository structure
@@ -16,7 +17,7 @@ arabic-offensive-detection/
 ├── data/
 │   ├── raw/               # original files (not committed)
 │   └── processed/         # <dataset>_{train,val,test}.csv with columns tweet,label,raw (not committed)
-├── docs/                  # project plan, framework guide
+├── docs/                  # project plan, step-by-step instructions, framework guide
 ├── embeddings/            # pretrained word vectors, e.g. AraVec (not committed)
 ├── notebooks/             # Colab / Kaggle notebooks
 ├── report/
@@ -24,10 +25,16 @@ arabic-offensive-detection/
 │   ├── tables/runs.csv    # one row per run, every model
 │   ├── tables/efficiency.csv
 │   ├── tables/data_stats.csv
+│   ├── tables/robustness.csv   # scores on disguised tweets
+│   ├── tables/gap.csv          # MARBERT lead per trick
+│   ├── predictions/       # prediction for every test tweet (CSV)
 │   ├── runs/              # full details of each run (JSON)
 │   └── checkpoints/       # saved models (not committed)
 └── src/
     ├── run.py             # train + test ONE model  <- the script you run
+    ├── disguise.py        # the spelling tricks
+    ├── robustness.py      # test saved models on disguised tweets (no training)
+    ├── gap_analysis.py    # MARBERT lead per trick, with 95% ranges
     ├── benchmark.py       # CPU speed / memory / size of saved models
     ├── DataHandling/
     │   ├── data_prep.py   # download + clean datasets -> data/processed/<name>_{train,val,test}.csv
@@ -73,7 +80,9 @@ Run all commands from the repository root.
 ```bash
 python src/DataHandling/data_prep.py                               # once
 python src/run.py --config configs/my_model.yaml                   # full data, seed 1
-python src/run.py --config configs/my_model.yaml --seed 2 --train_size 500
+python src/run.py --config configs/my_model.yaml --seed 2           # other seeds
+python src/robustness.py "results/checkpoints/osact5_*_full_seed*.pt"  # disguised tweets
+python src/gap_analysis.py                                         # MARBERT lead per trick
 python src/benchmark.py results/checkpoints/osact5_*_full_seed1.pt # timing, same machine for all
 ```
 

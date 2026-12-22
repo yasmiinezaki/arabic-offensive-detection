@@ -137,11 +137,11 @@ Anything you store on `self` in `build()` (vocabulary, tokenizer, embeddings) is
 | `val_size` | `auto` | Val tweets for early stopping: `auto` (all for full data, `train_size / 4` for low-data), `full` or a number |
 | `seed` | `1` | Random seed (use 1, 2, 3) |
 | `batch_size` | `64` | Tweets per training step |
-| `epochs` | `50` | Maximum epochs. Early stopping usually ends RNN runs much sooner |
+| `epochs` | `20` | Maximum epochs. Early stopping usually ends RNN runs much sooner |
 | `learning_rate` | `0.001` | AdamW learning rate |
 | `weight_decay` | `0.0` | AdamW weight decay |
 | `warmup_ratio` | `0.0` | Learning-rate warm-up (e.g. `0.1` for BERT models). Warm-up and decay are spread over `epochs`, so with warm-up also set your own `epochs` (e.g. `5`) |
-| `patience` | `5` | Epochs without val improvement before stopping; the weights of the best epoch are kept. 5 rather than 3 because low-data epochs are only a few steps and their small val set is noisy |
+| `patience` | `3` | Epochs without val improvement before stopping; the weights of the best epoch are kept. The value comes from the training recipe in `project_plan.md` |
 | `class_weights` | `true` | Give the rare offensive class more weight in the loss |
 | `max_len` | `64` | Max tokens per tweet (use it in `encode()`) |
 

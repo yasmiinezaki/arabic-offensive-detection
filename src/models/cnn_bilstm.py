@@ -20,7 +20,7 @@ class CNNBiLSTMNet(nn.Module):
 
     def forward(self, x):                                   # x: [batch, words]
         mask = x == PAD
-        lengths = (~mask).sum(1).cpu()
+        lengths = (~mask).sum(1).cpu() 
         e = self.embedding(x)                               # [batch, words, emb_dim]; <pad> rows are 0
         c = torch.relu(self.conv(e.transpose(1, 2)))        # Conv1d wants [batch, channels, words]
         # Packing makes the BiLSTM skip padding, so a tweet gets the same output whether it is

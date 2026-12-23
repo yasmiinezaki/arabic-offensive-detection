@@ -12,6 +12,10 @@ Writes
   results/tables/robustness.csv               one row per checkpoint, test set, trick and share
   results/predictions/<run>__<test set>.csv   the prediction for every tweet (used by gap_analysis.py)
 Running it again for a checkpoint replaces its old rows, so models can be added one at a time.
+
+With --recognizer, every tweet is first repaired by the word recogniser (src/recognizer.py). Those results go to
+  results/tables/robustness_recognizer_<backoff>.csv and results/predictions/recognizer_<backoff>/
+so the results without it are kept for comparison.
 """
 import argparse
 import glob
@@ -26,6 +30,7 @@ from DataHandling.preprocess import normalise
 from disguise import TEST_SEED, TRICKS, disguise
 from metrics import compute
 from models.base import BaseModel
+from recognizer import BACKOFFS, Recognizer
 
 TABLE = Path("results/tables/robustness.csv")
 PREDICTIONS = Path("results/predictions")
@@ -42,7 +47,7 @@ def token_stats(model, texts):
     return out
 
 
-def test_checkpoint(path, dataset, shares, seed):
+def test_checkpoint(path, dataset, shares, seed, recognizer=None, backoff=None, predictions_dir=PREDICTIONS):
     df = pd.read_csv(f"data/processed/{dataset}_test.csv")
     raw, labels = df["raw"].fillna("").astype(str).tolist(), df["label"].tolist()
     model = BaseModel.load(path)
@@ -51,14 +56,20 @@ def test_checkpoint(path, dataset, shares, seed):
 
     clean = [normalise(t) for t in raw]
     versions = [("clean", 0.0, clean, 0.0)]
+    raw_versions = [raw]  # the same tweets before cleaning: what the recogniser reads
     for trick in TRICKS:
         for share in shares:
             tweets, words_changed = disguise(raw, trick, share, seed)
             versions.append((trick, share, [normalise(t) for t in tweets], words_changed))
+            raw_versions.append(tweets)
     if shares == SHARES and seed == TEST_SEED:  # the team's test: make sure the tweets are the team's too
         check_disguised(f"{dataset}_test", [texts for _, _, texts, _ in versions])
     else:
         print("  other shares or seed than the team's: do not mix these scores with the report's")
+
+    if recognizer:  # after the check, so the disguised tweets are still verified
+        versions = [(trick, share, [normalise(t) for t in recognizer.correct(tweets, backoff)], words_changed)
+                    for (trick, share, _, words_changed), tweets in zip(versions, raw_versions)]
 
     rows, predictions = [], {"label": labels}
     for trick, share, texts, words_changed in versions:
@@ -76,8 +87,8 @@ def test_checkpoint(path, dataset, shares, seed):
                      **token_stats(model, texts)})
         print(f"  {dataset} {trick} {share}: macro-F1 {scores['macro_f1']}")
 
-    PREDICTIONS.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(predictions).to_csv(PREDICTIONS / f"{Path(path).stem}__{dataset}.csv", index=False)
+    predictions_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(predictions).to_csv(predictions_dir / f"{Path(path).stem}__{dataset}.csv", index=False)
     return pd.DataFrame(rows)
 
 
@@ -87,22 +98,30 @@ def main():
     ap.add_argument("--datasets", nargs="+", default=["osact4", "osact5", "lhsab"])
     ap.add_argument("--shares", nargs="+", type=float, default=SHARES)
     ap.add_argument("--seed", type=int, default=TEST_SEED, help="seed of the disguises: keep it the same for all models")
+    ap.add_argument("--recognizer", help="repair the tweets with this trained word recogniser first")
+    ap.add_argument("--backoff", choices=BACKOFFS, default="pass", help="what to do with words it predicts as <unk>")
     args = ap.parse_args()
+
+    recognizer, table, predictions_dir = None, TABLE, PREDICTIONS
+    if args.recognizer:
+        recognizer = Recognizer.load(args.recognizer)
+        table = TABLE.with_name(f"robustness_recognizer_{args.backoff}.csv")
+        predictions_dir = PREDICTIONS / f"recognizer_{args.backoff}"
 
     # Expand wildcards here too, because Windows terminals don't do it.
     paths = sorted({p for pattern in args.checkpoints for p in glob.glob(pattern)})
     if not paths:
         raise SystemExit(f"No checkpoints found for {args.checkpoints}")
-    TABLE.parent.mkdir(parents=True, exist_ok=True)
+    table.parent.mkdir(parents=True, exist_ok=True)
     for path in paths:
         print(f"Testing {path}")
         for dataset in args.datasets:
-            new = test_checkpoint(path, dataset, args.shares, args.seed)
-            if TABLE.exists():
-                old = pd.read_csv(TABLE)
+            new = test_checkpoint(path, dataset, args.shares, args.seed, recognizer, args.backoff, predictions_dir)
+            if table.exists():
+                old = pd.read_csv(table)
                 same = (old["run"] == Path(path).stem) & (old["test_set"] == dataset)
                 new = pd.concat([old[~same], new], ignore_index=True)
-            new.to_csv(TABLE, index=False)  # saved after every step, so a crash loses little
+            new.to_csv(table, index=False)  # saved after every step, so a crash loses little
 
 
 if __name__ == "__main__":

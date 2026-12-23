@@ -35,6 +35,7 @@ arabic-offensive-detection/
     ├── run.py             # train + test ONE model  <- the script you run
     ├── disguise.py        # the spelling tricks
     ├── robustness.py      # test saved models on clean and disguised tweets (no training)
+    ├── recognizer.py      # word recogniser that repairs disguised words before the classifier
     ├── finetune.py        # flow 3: fine-tune saved models on disguised (or clean) OSACT 2020
     ├── recovery.py        # flow 3: what fine-tuning won back, per model and trick
     ├── gap_analysis.py    # MARBERT lead per trick, with 95% ranges
@@ -85,6 +86,8 @@ python src/DataHandling/data_prep.py                               # once
 python src/run.py --config configs/my_model.yaml                   # full data, seed 1
 python src/run.py --config configs/my_model.yaml --seed 2           # other seeds
 python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"  # flows 1-2: clean + disguised tests
+python src/recognizer.py --config configs/recognizer.yaml          # train the word recogniser
+python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --recognizer results/checkpoints/recognizer_osact5_seed1.pt  # same tests, words repaired first (--backoff neutral)
 python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt"   # flow 3: fine-tune on disguised OSACT 2020
 python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --clean  # flow 3 control
 python src/robustness.py "results/checkpoints/finetuned*_osact5_*_full_seed*.pt"    # flow 3 test

@@ -1,0 +1,9 @@
+# Word recogniser (src/recognizer.py), after Pruthi et al. 2019. Overrides configs/base.yaml.
+model: recognizer
+hidden_size: 50          # per direction, as in the paper
+vocab_size: 10000        # most frequent training words; every other word is <unk> (as in the paper)
+corrupt_share: 0.5       # share of words disguised during training; the rest teach it to leave clean words alone
+learning_rate: 0.001
+batch_size: 32
+epochs: 50
+patience: 5              # stop after this many epochs with no drop in val word error rate

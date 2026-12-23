@@ -1,6 +1,7 @@
 """Spelling tricks that people use to hide words from filters. Used by robustness.py (testing) and finetune.py (training).
 
-Each trick makes ONE small change to a word. The tricks are applied to the RAW tweet, before normalise(),
+Each trick makes ONE small change to a word. As in Pruthi et al. 2019, the first and last letters never change.
+The tricks are applied to the RAW tweet, before normalise(),
 because that is what a real system would receive.
 
   lookalike   swap a letter for one with the same shape but different dots   كلب -> كلت
@@ -28,9 +29,9 @@ LOOKALIKE = {"ب": "ت", "ت": "ث", "ث": "ت", "ج": "ح", "ح": "خ", "خ": "
 DIGIT = {"ع": "3", "ح": "7", "خ": "5", "ط": "6", "ص": "9", "ق": "8", "ء": "2", "أ": "2"}
 
 
-"""Replace one letter that is in the table; r in [0, 1) picks which one. None if there is none."""
+"""Replace one middle letter that is in the table; r in [0, 1) picks which one. None if there is none."""
 def _replace_one(word, table, r):
-    places = [i for i, letter in enumerate(word) if letter in table]
+    places = [i for i in range(1, len(word) - 1) if word[i] in table]
     if not places:
         return None
     i = places[int(r * len(places))]
@@ -43,7 +44,7 @@ def _insert(word, text, r):
 
 
 def _swap(word, r):
-    places = [i for i in range(len(word) - 1) if word[i] != word[i + 1]]
+    places = [i for i in range(1, len(word) - 2) if word[i] != word[i + 1]]  # both letters in the middle
     if not places:
         return None
     i = places[int(r * len(places))]

@@ -28,8 +28,8 @@ LOOKALIKE = {"ب": "ت", "ت": "ث", "ث": "ت", "ج": "ح", "ح": "خ", "خ": "
 DIGIT = {"ع": "3", "ح": "7", "خ": "5", "ط": "6", "ص": "9", "ق": "8", "ء": "2", "أ": "2"}
 
 
+"""Replace one letter that is in the table; r in [0, 1) picks which one. None if there is none."""
 def _replace_one(word, table, r):
-    """Replace one letter that is in the table; r in [0, 1) picks which one. None if there is none."""
     places = [i for i, letter in enumerate(word) if letter in table]
     if not places:
         return None
@@ -66,13 +66,12 @@ TEST_SEED = 1                                    # robustness.py; the training s
 TRAIN_SEEDS = {"train": 101, "val": 102}         # finetune.py (OSACT 2020 train and val)
 
 
+"""Apply one trick to about `share` of the Arabic words in every tweet.
+Same tweets + trick + seed -> same output, so every model is tested on identical text. The words
+changed at share 0.2 are also changed at share 0.5. Returns (tweets, share of words really changed):
+it is lower than `share` when some words have no letter the trick can use (mainly `digit`).
+"""
 def disguise(tweets, trick, share, seed=TEST_SEED):
-    """Apply one trick to about `share` of the Arabic words in every tweet.
-
-    Same tweets + trick + seed -> same output, so every model is tested on identical text. The words
-    changed at share 0.2 are also changed at share 0.5. Returns (tweets, share of words really changed):
-    it is lower than `share` when some words have no letter the trick can use (mainly `digit`).
-    """
     rng = random.Random(f"{seed}-{trick}")
     total = changed = 0
 
@@ -93,11 +92,11 @@ def disguise(tweets, trick, share, seed=TEST_SEED):
     return out, changed / max(1, total)
 
 
+"""One disguised copy of every tweet of a "train" or "val" split: each tweet gets one of the TRAIN_TRICKS at one of the
+TRAIN_SHARES, picked at random. Offensive and normal tweets are treated the same, otherwise a model could learn
+that strange spelling means offensive. Same input -> same output, so every model is fine-tuned on identical text.
+"""
 def disguise_for_training(tweets, split):
-    """One disguised copy of every tweet of a "train" or "val" split: each tweet gets one of the TRAIN_TRICKS at one of the
-    TRAIN_SHARES, picked at random. Offensive and normal tweets are treated the same, otherwise a model could learn
-    that strange spelling means offensive. Same input -> same output, so every model is fine-tuned on identical text.
-    """
     seed = TRAIN_SEEDS[split]
     copies = [disguise(tweets, trick, share, seed)[0] for trick in TRAIN_TRICKS for share in TRAIN_SHARES]
     rng = random.Random(f"{seed}-pick")

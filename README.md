@@ -46,7 +46,7 @@ arabic-offensive-detection/
     ├── DataHandling/
     │   ├── data_prep.py   # download + clean datasets -> data/processed/<name>_{train,val,test}.csv
     │   ├── preprocess.py  # Arabic text normalisation
-    │   ├── DataLoaders.py # load train / val / test, low-data samples
+    │   ├── DataLoaders.py # load train / val / test
     │   └── embeddings.py  # vocabulary + AraVec embedding matrix
     ├── trainer.py         # the shared training loop (early stopping, class weights)
     ├── metrics.py         # macro-F1, offensive F1, accuracy, confusion matrix

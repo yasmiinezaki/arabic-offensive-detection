@@ -2,7 +2,7 @@
 
 Examples:
   python src/run.py --config configs/my_model.yaml
-  python src/run.py --config configs/my_model.yaml --seed 2 --train_size 500
+  python src/run.py --config configs/my_model.yaml --seed 2
   python src/run.py --config configs/my_model.yaml --dataset osact4
   python src/run.py --config configs/my_model.yaml --train_disguised   # flow 4: train from scratch with disguises
 
@@ -32,7 +32,7 @@ import pandas as pd
 import torch
 import yaml
 
-from DataHandling.DataLoaders import limit_data, load_splits
+from DataHandling.DataLoaders import load_splits
 from DataHandling.fingerprint import check_data
 from DataHandling.preprocess import normalise
 from disguise import TRAIN_SEEDS, TRAIN_SHARES, TRAIN_TRICKS, disguise_for_training
@@ -74,13 +74,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--seed", type=int)
-    ap.add_argument("--train_size")
-    ap.add_argument("--val_size")
     ap.add_argument("--dataset")
     ap.add_argument("--train_disguised", action="store_true", help="flow 4: train on clean + disguised tweets")
     args = ap.parse_args()
-    cfg = load_config(args.config, {"seed": args.seed, "train_size": args.train_size,
-                                    "val_size": args.val_size, "dataset": args.dataset})
+    cfg = load_config(args.config, {"seed": args.seed, "dataset": args.dataset})
+    if str(cfg["train_size"]) != "full":  # low-data runs were removed; the run name would be wrong
+        raise ValueError(f"train_size must be 'full', got {cfg['train_size']!r}")
     if args.train_disguised:
         cfg.update({"recipe": "disguised", "train_disguised": True,
                     "train_disguise": {"tricks": TRAIN_TRICKS, "shares": TRAIN_SHARES, "seeds": TRAIN_SEEDS}})
@@ -90,9 +89,7 @@ def main():
 
     data_fingerprints = check_data(cfg["dataset"], cfg.get("extra_test"))  # same tweets for every model
 
-    # low-data runs: stratified samples of train (and val), different per seed
     splits = load_splits(cfg["dataset"], cfg.get("extra_test"))
-    splits = limit_data(splits, cfg["train_size"], cfg.get("val_size", "auto"), cfg["seed"])
     if cfg.get("train_disguised"):
         for split in ("train", "val"):
             splits[split] = add_disguised_copies(splits[split], split)

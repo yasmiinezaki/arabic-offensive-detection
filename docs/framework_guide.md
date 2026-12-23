@@ -35,10 +35,9 @@ flowchart LR
 
 What happens when you run `python src/run.py --config configs/my_model.yaml`:
 
-1. **Config:** `run.py` reads `base.yaml`, then `my_model.yaml` on top (model settings win), then any command-line options (`--seed`, `--train_size`, `--dataset`).
+1. **Config:** `run.py` reads `base.yaml`, then `my_model.yaml` on top (model settings win), then any command-line options (`--seed`, `--dataset`).
 2. **Data:** `load_splits()` in `DataHandling/DataLoaders.py` reads `data/processed/osact5_train.csv`, `_val.csv` and `_test.csv`.
-   - The **val set** is used for early stopping. In full-data runs it is the whole val file.
-   - If `train_size` is 500 or 1000, `limit_data()` samples that many tweets from train with the same class balance, and (with `val_size: auto`) a val sample of a quarter of that size, so a "500 tweets" run uses 500 + 125 labelled tweets. The samples change with the seed.
+   - The **val set** (the whole val file) is used for early stopping.
    - It also reads `<name>_test.csv` for every `extra_test` dataset (L-HSAB).
 3. **Model:** the registry finds the class registered as `my_model` in `models/my_model.py`.
 4. **Training:** `build()` makes the vocabulary and network (timed as `setup_seconds`), then `trainer.py` trains with class weights, picks the epoch with the best val macro-F1, and stops early when val stops improving (timed as `train_seconds`).
@@ -52,7 +51,7 @@ What happens when you run `python src/run.py --config configs/my_model.yaml`:
 | `src/DataHandling/data_prep.py` | Downloads, cleans and splits the datasets into `data/processed/` | Only to add a dataset |
 | `src/DataHandling/preprocess.py` | Arabic text normalisation | Team decision only |
 | `src/run.py` | Train + test one model with one setting | No |
-| `src/DataHandling/DataLoaders.py` | `load_splits()` for train / val / test, `limit_data()` for low-data runs | No |
+| `src/DataHandling/DataLoaders.py` | `load_splits()` for train / val / test and the extra test sets | No |
 | `src/DataHandling/embeddings.py` | `build_vocab()`, AraVec matrix, `encode()`, `unk_rate()` helpers | No |
 | `src/trainer.py` | Shared training loop | No |
 | `src/metrics.py` | Shared metrics | No |
@@ -133,8 +132,7 @@ Anything you store on `self` in `build()` (vocabulary, tokenizer, embeddings) is
 |---|---|---|
 | `dataset` | `osact5` | Training dataset |
 | `extra_test` | `[lhsab]` | Unseen datasets that are also tested |
-| `train_size` | `full` | `full`, `500`, `1000` or any number of tweets |
-| `val_size` | `auto` | Val tweets for early stopping: `auto` (all for full data, `train_size / 4` for low-data), `full` or a number |
+| `train_size` | `full` | Always `full` (low-data runs were removed); kept because it is part of every run name |
 | `seed` | `1` | Random seed (use 1, 2, 3) |
 | `batch_size` | `64` | Tweets per training step |
 | `epochs` | `20` | Maximum epochs. Early stopping usually ends RNN runs much sooner |
@@ -167,8 +165,8 @@ Run everything from the repository root.
 # full data, seed 1
 python src/run.py --config configs/my_model.yaml
 
-# low-data run (val shrinks to 125 tweets automatically)
-python src/run.py --config configs/my_model.yaml --train_size 500 --seed 2
+# another seed
+python src/run.py --config configs/my_model.yaml --seed 2
 
 # other training dataset
 python src/run.py --config configs/my_model.yaml --dataset osact4

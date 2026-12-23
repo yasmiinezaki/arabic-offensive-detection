@@ -4,8 +4,7 @@ recipe: shared           # training recipe name, first part of every run name. `
                          # `prelim` marks the BiLSTM runs made before the recipe was agreed.
 dataset: osact5          # training dataset: data/processed/<dataset>_{train,val,test}.csv
 extra_test: [lhsab]      # unseen datasets to also test on (test split only)
-train_size: full         # full | 500 | 1000 | any number of tweets
-val_size: auto           # auto | full | a number. auto = full val for full data, train_size / 4 for low-data runs
+train_size: full         # always full (low-data runs were removed); kept because it is part of every run name
 seed: 1
 
 batch_size: 64

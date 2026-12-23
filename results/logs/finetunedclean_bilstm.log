@@ -1,0 +1,36 @@
+Run: finetunedclean_osact5_bilstm_full_seed1  (starts from shared_osact5_bilstm_full_seed1.pt, fine-tunes on clean osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  epoch 1: loss 0.3065  dev macro-F1 0.8324
+  epoch 2: loss 0.165  dev macro-F1 0.8828
+  epoch 3: loss 0.0913  dev macro-F1 0.8547
+  epoch 4: loss 0.0509  dev macro-F1 0.8684
+  epoch 5: loss 0.0195  dev macro-F1 0.8589
+  early stopping
+  osact4 val macro-F1: 0.6905 before -> 0.8828 after fine-tuning
+Run: finetunedclean_osact5_bilstm_full_seed2  (starts from shared_osact5_bilstm_full_seed2.pt, fine-tunes on clean osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  epoch 1: loss 0.3084  dev macro-F1 0.8458
+  epoch 2: loss 0.1761  dev macro-F1 0.8243
+  epoch 3: loss 0.0997  dev macro-F1 0.8627
+  epoch 4: loss 0.0556  dev macro-F1 0.8677
+  epoch 5: loss 0.0278  dev macro-F1 0.8687
+  epoch 6: loss 0.0131  dev macro-F1 0.8747
+  epoch 7: loss 0.006  dev macro-F1 0.8661
+  epoch 8: loss 0.0056  dev macro-F1 0.8682
+  epoch 9: loss 0.0047  dev macro-F1 0.8704
+  early stopping
+  osact4 val macro-F1: 0.7392 before -> 0.8747 after fine-tuning
+Run: finetunedclean_osact5_bilstm_full_seed3  (starts from shared_osact5_bilstm_full_seed3.pt, fine-tunes on clean osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  epoch 1: loss 0.3157  dev macro-F1 0.8705
+  epoch 2: loss 0.1649  dev macro-F1 0.8671
+  epoch 3: loss 0.0887  dev macro-F1 0.8729
+  epoch 4: loss 0.0373  dev macro-F1 0.8769
+  epoch 5: loss 0.0191  dev macro-F1 0.8727
+  epoch 6: loss 0.0164  dev macro-F1 0.8755
+  epoch 7: loss 0.011  dev macro-F1 0.8562
+  early stopping
+  osact4 val macro-F1: 0.7653 before -> 0.8769 after fine-tuning

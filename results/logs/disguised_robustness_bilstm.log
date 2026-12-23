@@ -1,0 +1,129 @@
+Testing results/checkpoints\disguised_osact5_bilstm_full_seed1.pt
+  disguise check: identical to the team's tweets (osact4_test)
+  osact4 clean 0.0: macro-F1 0.7276
+  osact4 lookalike 0.2: macro-F1 0.7147
+  osact4 lookalike 0.5: macro-F1 0.6843
+  osact4 symbol 0.2: macro-F1 0.7178
+  osact4 symbol 0.5: macro-F1 0.6912
+  osact4 digit 0.2: macro-F1 0.721
+  osact4 digit 0.5: macro-F1 0.6889
+  osact4 swap 0.2: macro-F1 0.7149
+  osact4 swap 0.5: macro-F1 0.6738
+  osact4 space 0.2: macro-F1 0.7081
+  osact4 space 0.5: macro-F1 0.6665
+  osact4 tatweel 0.2: macro-F1 0.7276
+  osact4 tatweel 0.5: macro-F1 0.7276
+  disguise check: identical to the team's tweets (osact5_test)
+  osact5 clean 0.0: macro-F1 0.8117
+  osact5 lookalike 0.2: macro-F1 0.7981
+  osact5 lookalike 0.5: macro-F1 0.7585
+  osact5 symbol 0.2: macro-F1 0.7972
+  osact5 symbol 0.5: macro-F1 0.7679
+  osact5 digit 0.2: macro-F1 0.7927
+  osact5 digit 0.5: macro-F1 0.7699
+  osact5 swap 0.2: macro-F1 0.7831
+  osact5 swap 0.5: macro-F1 0.7539
+  osact5 space 0.2: macro-F1 0.7963
+  osact5 space 0.5: macro-F1 0.769
+  osact5 tatweel 0.2: macro-F1 0.8117
+  osact5 tatweel 0.5: macro-F1 0.8117
+  disguise check: identical to the team's tweets (lhsab_test)
+  lhsab clean 0.0: macro-F1 0.7039
+  lhsab lookalike 0.2: macro-F1 0.6856
+  lhsab lookalike 0.5: macro-F1 0.6521
+  lhsab symbol 0.2: macro-F1 0.6811
+  lhsab symbol 0.5: macro-F1 0.6473
+  lhsab digit 0.2: macro-F1 0.6905
+  lhsab digit 0.5: macro-F1 0.6696
+  lhsab swap 0.2: macro-F1 0.6902
+  lhsab swap 0.5: macro-F1 0.6506
+  lhsab space 0.2: macro-F1 0.6778
+  lhsab space 0.5: macro-F1 0.6431
+  lhsab tatweel 0.2: macro-F1 0.7039
+  lhsab tatweel 0.5: macro-F1 0.7039
+Testing results/checkpoints\disguised_osact5_bilstm_full_seed2.pt
+  disguise check: identical to the team's tweets (osact4_test)
+  osact4 clean 0.0: macro-F1 0.6981
+  osact4 lookalike 0.2: macro-F1 0.6791
+  osact4 lookalike 0.5: macro-F1 0.6189
+  osact4 symbol 0.2: macro-F1 0.6901
+  osact4 symbol 0.5: macro-F1 0.6529
+  osact4 digit 0.2: macro-F1 0.6838
+  osact4 digit 0.5: macro-F1 0.6496
+  osact4 swap 0.2: macro-F1 0.6582
+  osact4 swap 0.5: macro-F1 0.5807
+  osact4 space 0.2: macro-F1 0.6593
+  osact4 space 0.5: macro-F1 0.6192
+  osact4 tatweel 0.2: macro-F1 0.6981
+  osact4 tatweel 0.5: macro-F1 0.6981
+  disguise check: identical to the team's tweets (osact5_test)
+  osact5 clean 0.0: macro-F1 0.8007
+  osact5 lookalike 0.2: macro-F1 0.7782
+  osact5 lookalike 0.5: macro-F1 0.7346
+  osact5 symbol 0.2: macro-F1 0.7828
+  osact5 symbol 0.5: macro-F1 0.7541
+  osact5 digit 0.2: macro-F1 0.7778
+  osact5 digit 0.5: macro-F1 0.7589
+  osact5 swap 0.2: macro-F1 0.7832
+  osact5 swap 0.5: macro-F1 0.7163
+  osact5 space 0.2: macro-F1 0.7835
+  osact5 space 0.5: macro-F1 0.7565
+  osact5 tatweel 0.2: macro-F1 0.8007
+  osact5 tatweel 0.5: macro-F1 0.8007
+  disguise check: identical to the team's tweets (lhsab_test)
+  lhsab clean 0.0: macro-F1 0.6845
+  lhsab lookalike 0.2: macro-F1 0.6479
+  lhsab lookalike 0.5: macro-F1 0.5891
+  lhsab symbol 0.2: macro-F1 0.6596
+  lhsab symbol 0.5: macro-F1 0.6223
+  lhsab digit 0.2: macro-F1 0.6667
+  lhsab digit 0.5: macro-F1 0.6371
+  lhsab swap 0.2: macro-F1 0.6454
+  lhsab swap 0.5: macro-F1 0.5613
+  lhsab space 0.2: macro-F1 0.6446
+  lhsab space 0.5: macro-F1 0.5963
+  lhsab tatweel 0.2: macro-F1 0.6845
+  lhsab tatweel 0.5: macro-F1 0.6845
+Testing results/checkpoints\disguised_osact5_bilstm_full_seed3.pt
+  disguise check: identical to the team's tweets (osact4_test)
+  osact4 clean 0.0: macro-F1 0.6933
+  osact4 lookalike 0.2: macro-F1 0.6566
+  osact4 lookalike 0.5: macro-F1 0.6044
+  osact4 symbol 0.2: macro-F1 0.672
+  osact4 symbol 0.5: macro-F1 0.6782
+  osact4 digit 0.2: macro-F1 0.6615
+  osact4 digit 0.5: macro-F1 0.6317
+  osact4 swap 0.2: macro-F1 0.6537
+  osact4 swap 0.5: macro-F1 0.5617
+  osact4 space 0.2: macro-F1 0.6599
+  osact4 space 0.5: macro-F1 0.6403
+  osact4 tatweel 0.2: macro-F1 0.6933
+  osact4 tatweel 0.5: macro-F1 0.6933
+  disguise check: identical to the team's tweets (osact5_test)
+  osact5 clean 0.0: macro-F1 0.793
+  osact5 lookalike 0.2: macro-F1 0.7799
+  osact5 lookalike 0.5: macro-F1 0.7343
+  osact5 symbol 0.2: macro-F1 0.7815
+  osact5 symbol 0.5: macro-F1 0.7599
+  osact5 digit 0.2: macro-F1 0.7822
+  osact5 digit 0.5: macro-F1 0.7686
+  osact5 swap 0.2: macro-F1 0.7817
+  osact5 swap 0.5: macro-F1 0.723
+  osact5 space 0.2: macro-F1 0.7822
+  osact5 space 0.5: macro-F1 0.7457
+  osact5 tatweel 0.2: macro-F1 0.793
+  osact5 tatweel 0.5: macro-F1 0.793
+  disguise check: identical to the team's tweets (lhsab_test)
+  lhsab clean 0.0: macro-F1 0.6865
+  lhsab lookalike 0.2: macro-F1 0.6548
+  lhsab lookalike 0.5: macro-F1 0.5975
+  lhsab symbol 0.2: macro-F1 0.6643
+  lhsab symbol 0.5: macro-F1 0.6292
+  lhsab digit 0.2: macro-F1 0.6651
+  lhsab digit 0.5: macro-F1 0.6425
+  lhsab swap 0.2: macro-F1 0.6547
+  lhsab swap 0.5: macro-F1 0.5886
+  lhsab space 0.2: macro-F1 0.6561
+  lhsab space 0.5: macro-F1 0.6065
+  lhsab tatweel 0.2: macro-F1 0.6865
+  lhsab tatweel 0.5: macro-F1 0.6865

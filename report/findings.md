@@ -181,14 +181,105 @@ Source: same table, rows with `run` starting `shared_osact5_gru`, log `results/l
 - The `<unk>` rates are the same for both (same vocabulary): about 0.30 / 0.42 for swaps at 50% (OSACT 2022 / L-HSAB).
 - So the drop seems to come from the **shared word-level vocabulary**, not from the network type. This supports comparing MARBERT (word pieces) with the word-level models as one group.
 
-## 7. Recipe choice: literature notes
+## 7. Fine-tuning on disguised OSACT 2020 (flow 3): GRU and BiLSTM
+
+Source: `results/tables/recovery.csv` (made by `src/recovery.py`), fine-tuned runs `results/runs/finetuned*_osact5_<model>_full_seed*.json`, predictions `results/predictions/finetuned*_...csv`, logs `results/logs/finetuned*_<model>.log`, `results/logs/recovery_gru_bilstm.log`.
+
+Set-up (`src/finetune.py`): each of the 3 clean models per type continues training on OSACT 2020 train (5,452 tweets) with its own locked settings, best epoch on OSACT 2020 val.
+- **Disguised fine-tune:** every tweet gets one of 3 tricks (look-alike, dot, space) at 20% or 50%.
+- **Control:** the same on the clean tweets.
+- **Effect of the disguises** = disguised fine-tune − control, same test tweets; 95% range from a paired bootstrap over test tweets.
+- Digit and swap are never used in fine-tuning ("unseen" tricks).
+
+### Before fine-tuning: the clean models on OSACT 2020 (flows 1-2)
+
+| | GRU | BiLSTM |
+|---|---|---|
+| Clean OSACT 2020 test | 0.658 | 0.723 |
+| Swapped letters, 50% | 0.568 (−9.0) | 0.626 (−9.7) |
+| Look-alike letter, 50% | 0.574 (−8.4) | 0.630 (−9.3) |
+| Dot inside word, 50% | 0.684 (**+2.6**) | 0.689 (−3.4) |
+
+- OSACT 2020 is a new dataset for these models (trained on OSACT 2022), and they over-flag it: GRU seed 1 marks 49% of test tweets offensive (true share 18%).
+- So some disguises *raise* the score (GRU, dot trick): hiding offensive words reduces over-flagging. **On OSACT 2020, flow 2 mixes the disguise effect with the dataset change**; OSACT 2022 (Section 6) is the cleaner test for RQ1-RQ2.
+
+### After fine-tuning, OSACT 2020 test (macro-F1, mean of 3 seeds)
+
+| Trick (50%) | Seen in fine-tuning? | GRU: disguised FT | GRU: control | GRU: effect | BiLSTM: disguised FT | BiLSTM: control | BiLSTM: effect |
+|---|---|---|---|---|---|---|---|
+| None (clean) | – | 0.856 | 0.860 | −0.3 | 0.871 | 0.864 | +0.8 |
+| Dot inside word | yes | 0.821 | 0.775 | **+4.6** ✓ | 0.823 | 0.775 | **+4.8** ✓ |
+| Space inside word | yes | 0.804 | 0.773 | **+3.2** ✓ | 0.797 | 0.759 | **+3.9** ✓ |
+| Look-alike letter | yes | 0.815 | 0.815 | 0.0 | 0.825 | 0.812 | +1.4 |
+| Digit for letter | no | 0.830 | 0.818 | +1.3 | 0.840 | 0.829 | +1.1 |
+| Swapped letters | no | 0.808 | 0.817 | −0.9 | 0.822 | 0.816 | +0.6 |
+
+Effects in points; ✓ = 95% range excludes 0. At 20% of words, effects are within ±2 points; only BiLSTM digit 20% (+1.9) is marked clear.
+
+Observations:
+1. **Almost all of the fine-tuning gain comes from seeing OSACT 2020, not from the disguises.** Both fine-tunes raise OSACT 2020 scores by 14-24 points (clean: GRU 0.658 → 0.86, BiLSTM 0.723 → 0.86-0.87), and the control gains nearly as much as the disguised fine-tune. Without the control we would have wrongly credited the disguises.
+2. **The disguises themselves help only for the splitting tricks (dot, space) at 50%: +3 to +5 points**, the same for GRU and BiLSTM.
+3. **Look-alike letters do not recover, although they were in fine-tuning.** A look-alike letter turns the word into an unknown word (`<unk>` rate about 0.28-0.41 at 50%), and the small models keep their vocabulary, so there is nothing to learn from. The split tricks leave pieces that are known words, which the model can learn to read. This matches the plan's guess (Section 10 of the plan) and is the key point for the MARBERT comparison: MARBERT's word pieces could also recover on look-alike letters.
+4. **No transfer to unseen tricks:** digit and swap effects are about 0 (−0.9 to +1.3 at 50%). The models learn the specific splitting tricks, not disguised words in general.
+5. **Normal spelling is not hurt on OSACT 2020:** clean-tweet effect −0.3 (GRU) and +0.8 (BiLSTM), both not clear.
+6. **Disguises still cost after fine-tuning:** e.g. GRU 0.856 clean vs 0.808 swapped (−4.8), so fine-tuning narrows but does not close the gap.
+
+### Side effects on the other test sets
+
+- **OSACT 2022 (the original training data):** both fine-tunes cost 2.5-3.7 points on clean tweets (GRU 0.786 → 0.762, BiLSTM 0.795 → 0.758), the same for the control, so it comes from moving to OSACT 2020, not from the disguises. The effects on disguised OSACT 2022 tweets repeat the OSACT 2020 pattern (dot and space at 50%: +2 to +4).
+- **L-HSAB:** the **disguised fine-tune is clearly worse than the control** on clean L-HSAB tweets (GRU −4.2, BiLSTM −2.6 points, 95% ranges exclude 0). Fine-tuning on disguised text hurts generalisation to a new dataset and dialect, while the clean fine-tune helps it (+5.6 to +6.0 over the clean model).
+
+## 7b. Training a new model on clean + disguised tweets (approach 2, not in the plan yet)
+
+Source: runs `results/runs/disguised_osact5_<model>_full_seed{1,2,3}.json` (made by `python src/run.py --config configs/<model>.yaml --seed <n> --train_disguised`), logs `results/logs/disguised_*.log`, predictions `results/predictions/disguised_*.csv`, rows with `recipe == "disguised"` in `runs.csv` and `robustness.csv`.
+
+Set-up: a new model trained from scratch on OSACT 2022 train, every tweet **twice**: clean and as one disguised copy (look-alike, dot or space at 20% or 50%, the same as the fine-tuning copies; digit and swap stay unseen). The val set is doubled the same way. Same locked settings as the clean runs; 3 seeds. Main test: OSACT 2022 (same dataset as training, so no dataset change mixed in).
+
+### OSACT 2022 test, macro-F1 (mean of 3 seeds): approach 1 (clean training) vs approach 2
+
+| Tweets | GRU: clean training | GRU: clean + disguised training | BiLSTM: clean training | BiLSTM: clean + disguised training |
+|---|---|---|---|---|
+| Clean | 0.786 | 0.789 | 0.795 | 0.802 |
+| Dot inside word, 50% (seen) | 0.731 | **0.755** (+2.4) | 0.745 | **0.761** (+1.6) |
+| Space inside word, 50% (seen) | 0.736 | **0.751** (+1.5) | 0.741 | **0.757** (+1.6) |
+| Look-alike letter, 50% (seen) | 0.720 | 0.727 (+0.7) | 0.731 | 0.742 (+1.1) |
+| Digit for letter, 50% (unseen) | 0.744 | 0.755 (+1.1) | 0.755 | 0.766 (+1.1) |
+| Swapped letters, 50% (unseen) | 0.714 | 0.706 (−0.8) | 0.720 | 0.731 (+1.1) |
+
+Seed-to-seed std is 0.01-0.03, so differences of about 1 point are within noise.
+
+Observations:
+- **Training with disguises from the start costs nothing on clean tweets** (+0.3 / +0.7) and helps a little on disguised ones: up to +2.4 points, mostly for the splitting tricks (dot, space), as in flow 3.
+- **The vocabulary learns some disguised forms:** 66.9k words instead of 60.6k, and the look-alike `<unk>` rate at 50% drops from 0.28 to 0.22. But most look-alike words are still rare in training, so they stay `<unk>`, and the look-alike gain is small (+0.7 / +1.1). Swapped letters (unseen) keep their `<unk>` rate (0.30 → 0.29) and do not improve.
+- **The models still lose 3.5-8 points on disguised tweets** at 50%: training with disguises narrows the gap, but word-level models cannot close it.
+- **Offensive tweets caught** (OSACT 2022, dot trick at 50%): GRU 57% → 70%, BiLSTM 63% → 67%, with false alarms 12-14% → 15-18%.
+- **Other test sets:** on L-HSAB, approach 2 equals or beats clean training (GRU 0.683 → 0.693, BiLSTM 0.664 → 0.692 on clean tweets; BiLSTM look-alike 50% 0.564 → 0.613). Unlike the disguised fine-tune (Section 7), it does not hurt the unseen dataset. On OSACT 2020 it changes little (the models are not trained on it).
+- **Cost:** twice the training tweets; about 90 s (GRU) and 245 s (BiLSTM) per run on CPU.
+
+### All three approaches side by side
+
+| Approach | Trained on | Best test to read it on | What it gave the small models |
+|---|---|---|---|
+| 1. Clean training, test on disguised tweets (flow 2) | Clean OSACT 2022 | OSACT 2022 | Lose up to 7.5 points (swap, look-alike worst) |
+| 2. New model on clean + disguised OSACT 2022 | Clean + disguised OSACT 2022 | OSACT 2022 | +1 to +2.4 over approach 1 on disguised tweets, no loss on clean or L-HSAB |
+| 3. Clean model fine-tuned on disguised OSACT 2020 (flow 3) | Clean OSACT 2022, then disguised OSACT 2020 | OSACT 2020, minus the clean control | +3 to +5 over the control for dot and space only; look-alike, digit, swap about 0; hurts L-HSAB |
+
+- **In every approach, only the splitting tricks (dot, space) improve clearly.** Letter changes (look-alike, swap) barely improve, because the changed word is unknown to a word-level model; unseen tricks do not improve.
+- Approaches 2 and 3 are read on different test sets, so their sizes are not directly comparable; the pattern across tricks is the same.
+
+## 8. Recipe choice: literature notes
 
 - **Main recipe: Almolhis & Alhazmi 2026** (Electronics 15(23) 5550): the only paper we found that compares a BiLSTM with MARBERT under one protocol, with full settings: 3 seeds, batch size 64, class-weighted loss, max length 64, learning rate {0.001, 0.003} × dropout {0.25, 0.5} chosen on val, up to 20 epochs with patience 3; MARBERT: AdamW, learning rate 2e-5, batch size 32, 3 epochs, 10% warm-up, weight decay 0.01. Their task data is L-HSAB (3 classes); they use random, not AraVec, embeddings. Their results: MARBERT 0.798, BiLSTM 0.618 ± 0.024, best small model (SVM on character n-grams) 0.700. Code and splits on Zenodo.
 - **Abu Farha & Magdy 2020** (SMASH, OSACT 2020): BiLSTM 0.896 and CNN-BiLSTM 0.901 on the official **dev** split; their best system 0.877 on the official test split (5th of 14). Settings: Adam, learning rate 0.0001, 128 LSTM cells, dropout 0.2 + recurrent dropout 0.2, CNN 300 filters of size 3. Mazajak word vectors.
 - **Mubarak et al. 2021** (the OSACT 2020 data authors): AraBERT 83.2 F1, Mazajak + SVM 79.7, AraVec + SVM 76.4, with 5-fold cross-validation (not comparable with a fixed split). Mazajak vectors beat AraVec in their comparison.
-- **Husain & Uzuner 2022** (ACM TALLIP, paywalled; abstract only): preprocessing helps traditional classifiers but not BERT-based ones. It studies cleaning steps, not spelling disguises, so it does not affect our novelty claim. Useful to cite for "cleaning affects model families differently".
+- **Husain & Uzuner 2022** (ACM TALLIP 21(4), article 73): 7 preprocessing versions × 10 classifiers on OSACT 2020 (train + dev pooled, random 80/20 split) and L-HSAB (3 classes, trained on L-HSAB). Macro-F1 ranges over the 7 versions:
+  - OSACT 2020 (their Table 4): LSTM with AraVec 0.80-0.84, RNN with AraVec 0.80-0.83, AraBERT 0.88-0.90.
+  - L-HSAB (Table 6): LSTM with AraVec 0.54-0.61, RNN with AraVec 0.56-0.59, AraBERT 0.68-0.74.
+  - Finding: BERT models gain least from preprocessing; the AraVec models move only 3-4 points across all 7 versions.
+  - Our comparison: our BiLSTM on OSACT 2020 (0.860, preliminary recipe, official dev split as test) is at or slightly above their best AraVec LSTM (0.84), with a different test split. Their L-HSAB numbers are a harder 3-class task and cannot be ranked against ours.
+  - For the report: our disguises cost the AraVec models up to 7.5-11 points, more than any of their preprocessing choices; disguised spelling matters more than the choice of cleaning steps. It studies cleaning steps, not disguises, so it does not affect our novelty claim.
 
-## 8. Limitations to state
+## 9. Limitations to state
 
 - Test set = official dev split (OSACT 2022, OSACT 2020), so no direct comparison with shared-task scores.
 - L-HSAB changes dataset and dialect together.
@@ -198,12 +289,15 @@ Source: same table, rows with `run` starting `shared_osact5_gru`, log `results/l
 - The bootstrap ranges cover the choice of test tweets, not training seeds; report the std over seeds as well.
 - Training times were measured on CPU for the BiLSTM; state the hardware for each model.
 
-## 9. Open items
+## 10. Open items
 
 - [x] BiLSTM final runs with the shared recipe (learning rate 0.003, dropout 0.5), seeds 1-3, and its disguised-tweet test.
 - [x] GRU: model file, tuning, final runs and disguised-tweet test.
 - [ ] MARBERT model file (`src/models/marbert.py`), then tuning and final runs (needs a GPU).
 - [ ] CNN-BiLSTM tuning and final runs.
-- [ ] `src/robustness.py` on the other `shared` checkpoints, then `src/gap_analysis.py`.
+- [x] GRU and BiLSTM: flows 2 and 3 (OSACT 2020 test added, disguised and clean fine-tunes, `recovery.py`).
+- [ ] CNN-BiLSTM and MARBERT: flows 2 and 3, then `src/gap_analysis.py` and `src/recovery.py` for all 4 models.
+- [ ] Team decision: OSACT 2022 (not OSACT 2020) as the main test for flows 1-2 (see Section 7).
+- [ ] Team decision: keep approach 2 (Section 7b, `run.py --train_disguised`) as a 4th flow? Then CNN-BiLSTM and MARBERT need it too, and the plan needs a line on it.
 - [ ] Timing benchmark for all models on one machine.
 - [ ] Decide whether to use the OSACT 2020 official test labels.

@@ -1,0 +1,13 @@
+Run: disguised_osact5_gru_full_seed2
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test, lhsab_test)
+  train: 7100 clean + 7100 disguised tweets (81% of the copies differ)
+  val: 1775 clean + 1775 disguised tweets (82% of the copies differ)
+  sizes: train=14200, val=3550, test=1264, lhsab=5742
+  vocab 66922 words, 2.4% not in AraVec
+  epoch 1: loss 0.4571  dev macro-F1 0.778
+  epoch 2: loss 0.1603  dev macro-F1 0.7624
+  epoch 3: loss 0.0341  dev macro-F1 0.7483
+  epoch 4: loss 0.0133  dev macro-F1 0.757
+  early stopping
+  test: macro-F1 0.7885  offensive-F1 0.722
+  lhsab: macro-F1 0.6743  offensive-F1 0.657

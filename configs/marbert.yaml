@@ -1,13 +1,15 @@
 model: marbert
-pretrained: UBC-NLP/MARBERT
+pretrained: UBC-NLP/MARBERTv2   # MARBERT version 2: same word pieces, pretrained on more data
 
 batch_size: 32
-epochs: 5
-warmup_ratio: 0.1
+epochs: null             # no fixed number: train until val macro-F1 has not improved for `patience` epochs
+max_epochs: 30           # safety limit only, so a run can never use up Kaggle's 12 hours
+patience: 5
+warmup_epochs: 1         # learning rate rises linearly over the first epoch, then stays constant
 weight_decay: 0.01
 max_len: 128             # word pieces, not words
 
 # Chosen on the val set with src/tune.py. Replace the value below with the winner.
-learning_rate: 0.00001
+learning_rate: 0.000002
 tune:
-  learning_rate: [0.00001, 0.00002]
+  learning_rate: [0.000002, 0.00001]   # 0.000002 = MARBERT's authors [14]; 0.00001 = the best of our first runs

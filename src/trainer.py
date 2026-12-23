@@ -48,20 +48,31 @@ def train(net, encode, train_texts, train_labels, dev_texts, dev_labels, cfg, de
 
     opt = torch.optim.AdamW(net.parameters(), lr=cfg["learning_rate"],
                             weight_decay=cfg["weight_decay"])
-    steps = cfg["epochs"] * int(np.ceil(len(labels) / cfg["batch_size"]))
-    warmup = int(cfg["warmup_ratio"] * steps)
+    steps_per_epoch = int(np.ceil(len(labels) / cfg["batch_size"]))
+    # epochs: null = no fixed number of epochs: training stops only through `patience`
+    # (and `max_epochs`, a safety limit). With no end point to decay towards, the learning rate
+    # warms up linearly over the first `warmup_epochs` epochs, then stays constant.
+    unlimited = cfg["epochs"] is None
+    max_epochs = cfg["max_epochs"] if unlimited else cfg["epochs"]
+    if unlimited:
+        steps, warmup = None, int(cfg.get("warmup_epochs", 0) * steps_per_epoch)
+    else:
+        steps = cfg["epochs"] * steps_per_epoch
+        warmup = int(cfg["warmup_ratio"] * steps)
 
-    def lr_factor(step):  # constant LR, or linear warm-up then linear decay
+    def lr_factor(step):  # constant LR, or linear warm-up then linear decay (or constant if unlimited)
         if warmup == 0:
             return 1.0
         if step < warmup:
             return (step + 1) / warmup
+        if unlimited:
+            return 1.0
         return max(0.0, (steps - step) / (steps - warmup))
 
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_factor)
 
     best_f1, best_state, bad_epochs, log = -1.0, None, 0, []
-    for epoch in range(1, cfg["epochs"] + 1):
+    for epoch in range(1, max_epochs + 1):
         net.train()
         total = 0.0
         for idx in _batches(len(labels), cfg["batch_size"], True, rng):

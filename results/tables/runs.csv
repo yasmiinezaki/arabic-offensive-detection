@@ -47,6 +47,7 @@ time,run,recipe,dataset,model,train_size,seed,test_set,macro_f1,offensive_f1,acc
 2026-12-22 23:16,shared_osact5_gru_full_seed2,shared,osact5,gru,full,2,lhsab,0.712,0.6831,0.7149,18340578,40.1
 2026-12-22 23:17,shared_osact5_gru_full_seed3,shared,osact5,gru,full,3,test,0.7899,0.7162,0.8157,18340578,40.4
 2026-12-22 23:17,shared_osact5_gru_full_seed3,shared,osact5,gru,full,3,lhsab,0.7059,0.675,0.7092,18340578,40.4
+<<<<<<< HEAD
 2026-12-23 02:40,disguised_osact5_gru_full_seed1,disguised,osact5,gru,full,1,test,0.8027,0.7296,0.8299,20241978,92.3
 2026-12-23 02:40,disguised_osact5_gru_full_seed1,disguised,osact5,gru,full,1,lhsab,0.7129,0.6623,0.7219,20241978,92.3
 2026-12-23 02:42,disguised_osact5_gru_full_seed2,disguised,osact5,gru,full,2,test,0.7885,0.722,0.8093,20241978,83.7
@@ -59,3 +60,11 @@ time,run,recipe,dataset,model,train_size,seed,test_set,macro_f1,offensive_f1,acc
 2026-12-23 02:54,disguised_osact5_bilstm_full_seed2,disguised,osact5,bilstm,full,2,lhsab,0.6845,0.6689,0.6853,20517434,174.5
 2026-12-23 02:56,disguised_osact5_bilstm_full_seed3,disguised,osact5,bilstm,full,3,test,0.793,0.7271,0.8141,20517434,141.5
 2026-12-23 02:56,disguised_osact5_bilstm_full_seed3,disguised,osact5,bilstm,full,3,lhsab,0.6865,0.6669,0.6877,20517434,141.5
+=======
+2026-12-22 21:19,shared_osact5_cnn_bilstm_full_seed1,shared,osact5,cnn_bilstm,full,1,test,0.7894,0.7172,0.8141,18886334,12.7
+2026-12-22 21:19,shared_osact5_cnn_bilstm_full_seed1,shared,osact5,cnn_bilstm,full,1,lhsab,0.6878,0.6542,0.6914,18886334,12.7
+2026-12-22 21:20,shared_osact5_cnn_bilstm_full_seed2,shared,osact5,cnn_bilstm,full,2,test,0.789,0.7098,0.8188,18886334,15.3
+2026-12-22 21:20,shared_osact5_cnn_bilstm_full_seed2,shared,osact5,cnn_bilstm,full,2,lhsab,0.7015,0.6627,0.7065,18886334,15.3
+2026-12-22 21:20,shared_osact5_cnn_bilstm_full_seed3,shared,osact5,cnn_bilstm,full,3,test,0.7921,0.7245,0.8141,18886334,15.3
+2026-12-22 21:20,shared_osact5_cnn_bilstm_full_seed3,shared,osact5,cnn_bilstm,full,3,lhsab,0.6933,0.6584,0.6973,18886334,15.3
+>>>>>>> 4d09b51a6a4128d4d4bc4177e316dabb5ab97aed

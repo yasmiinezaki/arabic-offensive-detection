@@ -1,0 +1,121 @@
+{
+  "run": "shared_osact5_cnn_bilstm_full_seed1",
+  "config": {
+    "recipe": "shared",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "val_size": "auto",
+    "seed": 1,
+    "batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 3,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "cnn_bilstm",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "cnn_filters": 300,
+    "cnn_kernel_size": 3,
+    "hidden_size": 128,
+    "dropout": 0.5,
+    "tune": {
+      "learning_rate": [
+        0.001,
+        0.003
+      ],
+      "dropout": [
+        0.25,
+        0.5
+      ]
+    }
+  },
+  "sizes": {
+    "train": 7100,
+    "val": 1775,
+    "test": 1264,
+    "lhsab": 5742
+  },
+  "data_fingerprints": {
+    "osact5_train": "bd372e6f8f0a1b7ad517519bf80a23d1be3fe402913b03568126f1c7679a7db3",
+    "osact5_val": "ab91d2374510c03b9edfa451e878a51370d51a87c1744fbcfea9cbd08c6e0029",
+    "osact5_test": "00b37054ffe431e2b0d70f20073d02eeed7fe13bec372f28b7415db6846446fc",
+    "lhsab_test": "5ac032dffad076e91ab237f6e18b098b57ada554470994a6b2aef9afebaeefdd"
+  },
+  "train_seconds": 12.7,
+  "parameters": 18886334,
+  "model_info": {
+    "vocab_size": 60584,
+    "vocab_oov_rate": 0.0015,
+    "setup_seconds": 22.6,
+    "train_seconds": 12.7,
+    "unk_rate": {
+      "train": 0.017,
+      "val": 0.1002,
+      "test": 0.1017,
+      "lhsab": 0.1841
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5372,
+      "dev_macro_f1": 0.805
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.4081,
+      "dev_macro_f1": 0.7648
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3088,
+      "dev_macro_f1": 0.797
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2013,
+      "dev_macro_f1": 0.7984
+    }
+  ],
+  "scores": {
+    "test": {
+      "macro_f1": 0.7894,
+      "offensive_f1": 0.7172,
+      "accuracy": 0.8141,
+      "confusion_matrix": [
+        [
+          731,
+          130
+        ],
+        [
+          105,
+          298
+        ]
+      ]
+    },
+    "lhsab": {
+      "macro_f1": 0.6878,
+      "offensive_f1": 0.6542,
+      "accuracy": 0.6914,
+      "confusion_matrix": [
+        [
+          2294,
+          1276
+        ],
+        [
+          496,
+          1676
+        ]
+      ]
+    }
+  }
+}

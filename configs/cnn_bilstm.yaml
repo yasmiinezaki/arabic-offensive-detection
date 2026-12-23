@@ -14,7 +14,7 @@ hidden_size: 128
 
 # Chosen on the val set with src/tune.py. Replace the two values below with the winners.
 learning_rate: 0.001
-dropout: 0.25            # before the output layer
+dropout: 0.5            # before the output layer
 tune:
   learning_rate: [0.001, 0.003]
   dropout: [0.25, 0.5]

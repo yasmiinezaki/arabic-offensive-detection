@@ -213,7 +213,7 @@ python src/run.py --config configs/marbert.yaml --seed 3
 
 - Keep every `.pt` file. The disguised test in step 6 needs them.
 - Run each line once. A second run adds duplicate rows to `runs.csv`.
-- Do not use `--train_size` or `--dataset osact4`. They are not part of the new question.
+- Do not use `--dataset osact4`. It is not part of the new question.
 - Do not choose settings by looking at the test scores. Settings are chosen in step 5a only.
 
 **You get:** rows in `results/tables/runs.csv`, one JSON per run in `results/runs/`, and the saved model in `results/checkpoints/`.

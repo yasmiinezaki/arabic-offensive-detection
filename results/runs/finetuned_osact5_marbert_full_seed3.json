@@ -1,0 +1,90 @@
+{
+  "run": "finetuned_osact5_marbert_full_seed3",
+  "started_from": "shared_osact5_marbert_full_seed3",
+  "config": {
+    "recipe": "finetuned",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "val_size": "auto",
+    "seed": 3,
+    "batch_size": 32,
+    "epochs": 5,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "patience": 3,
+    "class_weights": true,
+    "max_len": 128,
+    "model": "marbert",
+    "pretrained": "UBC-NLP/MARBERT",
+    "tune": {
+      "learning_rate": [
+        1e-05,
+        2e-05
+      ]
+    },
+    "finetune_dataset": "osact4",
+    "finetune_disguised": true
+  },
+  "disguise": {
+    "tricks": [
+      "lookalike",
+      "symbol",
+      "space"
+    ],
+    "shares": [
+      0.2,
+      0.5
+    ],
+    "seeds": {
+      "train": 101,
+      "val": 102
+    }
+  },
+  "sizes": {
+    "train": 5452,
+    "val": 1363
+  },
+  "fingerprints": {
+    "data": {
+      "osact4_train": "e0c4281716a71bd55870890b516e4ecdf027f59ad5067df6f74f571298e128fe",
+      "osact4_val": "cac526f664d91b97eecb828fa25ea3af42027712708f03599fe4b8c3f9bb2bd1",
+      "osact4_test": "97741d9d020e713240cc38ad7af318cba63cde166360c07b857aa5559db170c0"
+    },
+    "osact4_train": "d81eea3a94af172d26eba2fe83341e73353fcfab47b7f95aa4ce95ad36f1ea80",
+    "osact4_val": "c04719989f72de1381cf71ebc0eb73e1903b0e2be3956f8a101f6f3fbdf0214d"
+  },
+  "train_seconds": 539.5,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2942,
+      "dev_macro_f1": 0.8804
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1842,
+      "dev_macro_f1": 0.8754
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1007,
+      "dev_macro_f1": 0.8943
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0443,
+      "dev_macro_f1": 0.8857
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.018,
+      "dev_macro_f1": 0.8932
+    }
+  ],
+  "val_macro_f1_before": 0.7694,
+  "val_macro_f1_after": 0.8943
+}

@@ -1,0 +1,134 @@
+{
+  "run": "newprep-disguised_osact5_gru_full_seed2",
+  "config": {
+    "recipe": "newprep-disguised",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "seed": 2,
+    "batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 3,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "gru",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "hidden_size": 128,
+    "dropout": 0.25,
+    "tune": {
+      "learning_rate": [
+        0.001,
+        0.003
+      ],
+      "dropout": [
+        0.25,
+        0.5
+      ]
+    },
+    "train_disguised": true,
+    "train_disguise": {
+      "tricks": [
+        "lookalike",
+        "symbol",
+        "space"
+      ],
+      "shares": [
+        0.2,
+        0.5
+      ],
+      "seeds": {
+        "train": 101,
+        "val": 102
+      }
+    }
+  },
+  "sizes": {
+    "train": 14200,
+    "val": 3550,
+    "test": 1264,
+    "lhsab": 5742
+  },
+  "data_fingerprints": {
+    "osact5_train": "c1fe99d3e03a8dc0bd2c9c1e8b40a58e493e260a6b217a36c9cebe354bb460d9",
+    "osact5_val": "ab91d2374510c03b9edfa451e878a51370d51a87c1744fbcfea9cbd08c6e0029",
+    "osact5_test": "00b37054ffe431e2b0d70f20073d02eeed7fe13bec372f28b7415db6846446fc",
+    "lhsab_test": "5ac032dffad076e91ab237f6e18b098b57ada554470994a6b2aef9afebaeefdd"
+  },
+  "train_seconds": 111.9,
+  "parameters": 20132478,
+  "model_info": {
+    "vocab_size": 66557,
+    "vocab_oov_rate": 0.0244,
+    "setup_seconds": 21.2,
+    "train_seconds": 111.9,
+    "unk_rate": {
+      "train": 0.0163,
+      "val": 0.1035,
+      "test": 0.1001,
+      "lhsab": 0.1809
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.4564,
+      "dev_macro_f1": 0.7805
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1606,
+      "dev_macro_f1": 0.7713
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0343,
+      "dev_macro_f1": 0.7747
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0132,
+      "dev_macro_f1": 0.7685
+    }
+  ],
+  "scores": {
+    "test": {
+      "macro_f1": 0.7857,
+      "offensive_f1": 0.7182,
+      "accuracy": 0.807,
+      "confusion_matrix": [
+        [
+          709,
+          152
+        ],
+        [
+          92,
+          311
+        ]
+      ]
+    },
+    "lhsab": {
+      "macro_f1": 0.6676,
+      "offensive_f1": 0.6552,
+      "accuracy": 0.6681,
+      "confusion_matrix": [
+        [
+          2025,
+          1545
+        ],
+        [
+          361,
+          1811
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+Run: newprep-finetuned_osact5_bilstm_full_seed1  (starts from newprep-shared_osact5_bilstm_full_seed1.pt, fine-tunes on disguised osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  disguise check: identical to the team's tweets (osact4_train)
+  train: 5452 tweets, 88% differ from the clean ones
+  disguise check: identical to the team's tweets (osact4_val)
+  val: 1363 tweets, 88% differ from the clean ones
+  epoch 1: loss 0.3627  dev macro-F1 0.7982
+  epoch 2: loss 0.1911  dev macro-F1 0.8417
+  epoch 3: loss 0.0831  dev macro-F1 0.827
+  epoch 4: loss 0.0369  dev macro-F1 0.837
+  epoch 5: loss 0.017  dev macro-F1 0.8247
+  early stopping
+  osact4 val macro-F1: 0.6594 before -> 0.8417 after fine-tuning
+Run: newprep-finetuned_osact5_bilstm_full_seed2  (starts from newprep-shared_osact5_bilstm_full_seed2.pt, fine-tunes on disguised osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  disguise check: identical to the team's tweets (osact4_train)
+  train: 5452 tweets, 88% differ from the clean ones
+  disguise check: identical to the team's tweets (osact4_val)
+  val: 1363 tweets, 88% differ from the clean ones
+  epoch 1: loss 0.364  dev macro-F1 0.8332
+  epoch 2: loss 0.1899  dev macro-F1 0.8056
+  epoch 3: loss 0.0928  dev macro-F1 0.8426
+  epoch 4: loss 0.0381  dev macro-F1 0.8476
+  epoch 5: loss 0.0162  dev macro-F1 0.8381
+  epoch 6: loss 0.0097  dev macro-F1 0.8425
+  epoch 7: loss 0.0053  dev macro-F1 0.846
+  early stopping
+  osact4 val macro-F1: 0.676 before -> 0.8476 after fine-tuning
+Run: newprep-finetuned_osact5_bilstm_full_seed3  (starts from newprep-shared_osact5_bilstm_full_seed3.pt, fine-tunes on disguised osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  disguise check: identical to the team's tweets (osact4_train)
+  train: 5452 tweets, 88% differ from the clean ones
+  disguise check: identical to the team's tweets (osact4_val)
+  val: 1363 tweets, 88% differ from the clean ones
+  epoch 1: loss 0.3681  dev macro-F1 0.8041
+  epoch 2: loss 0.1904  dev macro-F1 0.8252
+  epoch 3: loss 0.0901  dev macro-F1 0.8351
+  epoch 4: loss 0.039  dev macro-F1 0.845
+  epoch 5: loss 0.0225  dev macro-F1 0.8432
+  epoch 6: loss 0.0123  dev macro-F1 0.8444
+  epoch 7: loss 0.006  dev macro-F1 0.8437
+  early stopping
+  osact4 val macro-F1: 0.6375 before -> 0.845 after fine-tuning
+Run: newprep-finetuned_osact5_gru_full_seed1  (starts from newprep-shared_osact5_gru_full_seed1.pt, fine-tunes on disguised osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  disguise check: identical to the team's tweets (osact4_train)
+  train: 5452 tweets, 88% differ from the clean ones
+  disguise check: identical to the team's tweets (osact4_val)
+  val: 1363 tweets, 88% differ from the clean ones
+  epoch 1: loss 0.3667  dev macro-F1 0.8146
+  epoch 2: loss 0.2018  dev macro-F1 0.8383
+  epoch 3: loss 0.0956  dev macro-F1 0.8234
+  epoch 4: loss 0.0449  dev macro-F1 0.8328
+  epoch 5: loss 0.0235  dev macro-F1 0.8444
+  epoch 6: loss 0.0123  dev macro-F1 0.8274
+  epoch 7: loss 0.0071  dev macro-F1 0.8444
+  epoch 8: loss 0.0083  dev macro-F1 0.8336
+  early stopping
+  osact4 val macro-F1: 0.5996 before -> 0.8444 after fine-tuning
+Run: newprep-finetuned_osact5_gru_full_seed2  (starts from newprep-shared_osact5_gru_full_seed2.pt, fine-tunes on disguised osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  disguise check: identical to the team's tweets (osact4_train)
+  train: 5452 tweets, 88% differ from the clean ones
+  disguise check: identical to the team's tweets (osact4_val)
+  val: 1363 tweets, 88% differ from the clean ones
+  epoch 1: loss 0.3845  dev macro-F1 0.8133
+  epoch 2: loss 0.2194  dev macro-F1 0.8071
+  epoch 3: loss 0.1074  dev macro-F1 0.8269
+  epoch 4: loss 0.0493  dev macro-F1 0.8364
+  epoch 5: loss 0.0246  dev macro-F1 0.8331
+  epoch 6: loss 0.0128  dev macro-F1 0.831
+  epoch 7: loss 0.0079  dev macro-F1 0.829
+  early stopping
+  osact4 val macro-F1: 0.6599 before -> 0.8364 after fine-tuning
+Run: newprep-finetuned_osact5_gru_full_seed3  (starts from newprep-shared_osact5_gru_full_seed3.pt, fine-tunes on disguised osact4)
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+  data check: identical to the team's tweets (osact4_train, osact4_val, osact4_test)
+  disguise check: identical to the team's tweets (osact4_train)
+  train: 5452 tweets, 88% differ from the clean ones
+  disguise check: identical to the team's tweets (osact4_val)
+  val: 1363 tweets, 88% differ from the clean ones
+  epoch 1: loss 0.3722  dev macro-F1 0.8149
+  epoch 2: loss 0.1937  dev macro-F1 0.8431
+  epoch 3: loss 0.0989  dev macro-F1 0.8279
+  epoch 4: loss 0.0522  dev macro-F1 0.8299
+  epoch 5: loss 0.0237  dev macro-F1 0.8066
+  early stopping
+  osact4 val macro-F1: 0.7618 before -> 0.8431 after fine-tuning

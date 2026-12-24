@@ -1,0 +1,25 @@
+disguised_osact5_bilstm_full_seed1 on osact5: 403 offensive test tweets
+  lookalike: P(offensive) 0.6609 -> 0.5972; key word changed in 167 tweets, importance 0.2546 -> 0.0372, kept in 0.0741
+  symbol: P(offensive) 0.6609 -> 0.6049; key word changed in 182 tweets, importance 0.225 -> 0.0651, kept in 0.2055
+  space: P(offensive) 0.6609 -> 0.5992; key word changed in 193 tweets, importance 0.2518 -> 0.082, kept in 0.2075
+  digit: P(offensive) 0.6609 -> 0.6037; key word changed in 104 tweets, importance 0.2509 -> 0.0325, kept in 0.0824
+  swap: P(offensive) 0.6609 -> 0.5812; key word changed in 196 tweets, importance 0.2306 -> 0.0249, kept in 0.0926
+disguised_osact5_gru_full_seed1 on osact5: 403 offensive test tweets
+  lookalike: P(offensive) 0.6798 -> 0.6525; key word changed in 164 tweets, importance 0.2508 -> 0.0538, kept in 0.1866
+  symbol: P(offensive) 0.6798 -> 0.6531; key word changed in 169 tweets, importance 0.2283 -> 0.0666, kept in 0.2302
+  space: P(offensive) 0.6798 -> 0.6506; key word changed in 198 tweets, importance 0.2357 -> 0.0915, kept in 0.2545
+  digit: P(offensive) 0.6798 -> 0.6407; key word changed in 106 tweets, importance 0.2446 -> 0.0432, kept in 0.0988
+  swap: P(offensive) 0.6798 -> 0.6467; key word changed in 192 tweets, importance 0.2168 -> 0.0342, kept in 0.1176
+shared_osact5_bilstm_full_seed1 on osact5: 403 offensive test tweets
+  lookalike: P(offensive) 0.7026 -> 0.6677; key word changed in 170 tweets, importance 0.1976 -> 0.0342, kept in 0.0851
+  symbol: P(offensive) 0.7026 -> 0.6072; key word changed in 179 tweets, importance 0.1852 -> 0.0407, kept in 0.1753
+  space: P(offensive) 0.7026 -> 0.6476; key word changed in 204 tweets, importance 0.1884 -> 0.0606, kept in 0.2235
+  digit: P(offensive) 0.7026 -> 0.653; key word changed in 107 tweets, importance 0.2019 -> 0.0244, kept in 0.0909
+  swap: P(offensive) 0.7026 -> 0.662; key word changed in 195 tweets, importance 0.1889 -> 0.034, kept in 0.1145
+shared_osact5_gru_full_seed1 on osact5: 403 offensive test tweets
+  lookalike: P(offensive) 0.7388 -> 0.6883; key word changed in 162 tweets, importance 0.2293 -> 0.0342, kept in 0.1194
+  symbol: P(offensive) 0.7388 -> 0.634; key word changed in 171 tweets, importance 0.2068 -> 0.0483, kept in 0.1678
+  space: P(offensive) 0.7388 -> 0.6762; key word changed in 204 tweets, importance 0.2079 -> 0.0652, kept in 0.2412
+  digit: P(offensive) 0.7388 -> 0.6898; key word changed in 110 tweets, importance 0.2057 -> 0.029, kept in 0.0976
+  swap: P(offensive) 0.7388 -> 0.6695; key word changed in 189 tweets, importance 0.2139 -> 0.0278, kept in 0.1013
+-> results\tables\word_importance.csv, results\tables\word_importance_examples.csv

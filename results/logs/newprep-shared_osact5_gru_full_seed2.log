@@ -1,0 +1,11 @@
+Run: newprep-shared_osact5_gru_full_seed2
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test, lhsab_test)
+  sizes: train=7100, val=1775, test=1264, lhsab=5742
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5162  dev macro-F1 0.8096
+  epoch 2: loss 0.3228  dev macro-F1 0.7743
+  epoch 3: loss 0.1322  dev macro-F1 0.75
+  epoch 4: loss 0.0474  dev macro-F1 0.7741
+  early stopping
+  test: macro-F1 0.7797  offensive-F1 0.7011
+  lhsab: macro-F1 0.7233  offensive-F1 0.6873

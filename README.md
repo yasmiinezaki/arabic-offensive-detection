@@ -39,6 +39,10 @@ arabic-offensive-detection/
     ├── recovery.py        # flow 3: what fine-tuning won back, per model and trick
     ├── gap_analysis.py    # MARBERT lead per trick, with 95% ranges
     ├── benchmark.py       # CPU speed / memory / size of saved models
+    ├── explain.py         # word importance (word removal): is a disguised offensive word still seen?
+    ├── plots.py           # all comparison figures -> results/figures/
+    ├── offensive_catch.py # are disguised offensive words still used to flag the tweet? -> results/tables/offensive_catch.csv
+    ├── pipeline_plots.py  # per-step figures (data, cleaning, disguise) -> results/figures/pipeline/
     ├── DataHandling/
     │   ├── data_prep.py   # download + clean datasets -> data/processed/<name>_{train,val,test}.csv
     │   ├── preprocess.py  # Arabic text normalisation
@@ -94,6 +98,9 @@ python src/robustness.py "results/checkpoints/finetuned*_osact5_*_full_seed*.pt"
 python src/gap_analysis.py                                         # MARBERT lead per trick
 python src/recovery.py                                             # who recovers most after fine-tuning
 python src/benchmark.py results/checkpoints/shared_osact5_*_full_seed1.pt # timing, same machine for all
+python src/explain.py "results/checkpoints/shared_osact5_*_full_seed1.pt"  # word importance (any model)
+python src/plots.py                                                # all figures, from the pushed tables only
+python src/pipeline_plots.py                                       # per-step figures (needs the processed data + one shared checkpoint)
 ```
 
 ## Team workflow

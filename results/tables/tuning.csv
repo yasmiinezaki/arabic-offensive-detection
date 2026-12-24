@@ -17,3 +17,11 @@ time,recipe,model,seed,learning_rate,dropout,val_macro_f1,best_epoch,train_secon
 2026-12-24 03:55,shared,cnn_bilstm,1,0.001,0.5,0.7992,1,34.9
 2026-12-24 03:56,shared,cnn_bilstm,1,0.003,0.25,0.7971,1,37.7
 2026-12-24 03:58,shared,cnn_bilstm,1,0.003,0.5,0.7858,1,37.8
+2026-12-24 03:10,newprep-shared,gru,1,0.001,0.25,0.7926,4,112.1
+2026-12-24 03:12,newprep-shared,gru,1,0.001,0.5,0.7933,3,93.1
+2026-12-24 03:14,newprep-shared,gru,1,0.003,0.25,0.7969,2,82.6
+2026-12-24 03:15,newprep-shared,gru,1,0.003,0.5,0.7947,1,58.4
+2026-12-24 03:26,newprep-shared,bilstm,1,0.001,0.25,0.7887,3,109.8
+2026-12-24 03:29,newprep-shared,bilstm,1,0.001,0.5,0.789,3,136.7
+2026-12-24 03:31,newprep-shared,bilstm,1,0.003,0.25,0.814,1,107.0
+2026-12-24 03:34,newprep-shared,bilstm,1,0.003,0.5,0.8041,1,118.2

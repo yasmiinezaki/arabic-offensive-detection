@@ -1,0 +1,89 @@
+{
+  "run": "newprep-finetunedclean_osact5_bilstm_full_seed2",
+  "started_from": "newprep-shared_osact5_bilstm_full_seed2",
+  "config": {
+    "recipe": "newprep-finetunedclean",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "seed": 2,
+    "batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 3,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "bilstm",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "hidden_size": 128,
+    "num_layers": 1,
+    "dropout": 0.25,
+    "tune": {
+      "learning_rate": [
+        0.001,
+        0.003
+      ],
+      "dropout": [
+        0.25,
+        0.5
+      ]
+    },
+    "finetune_dataset": "osact4",
+    "finetune_disguised": false
+  },
+  "disguise": null,
+  "sizes": {
+    "train": 5452,
+    "val": 1363
+  },
+  "fingerprints": {
+    "data": {
+      "osact4_train": "e0c4281716a71bd55870890b516e4ecdf027f59ad5067df6f74f571298e128fe",
+      "osact4_val": "cac526f664d91b97eecb828fa25ea3af42027712708f03599fe4b8c3f9bb2bd1",
+      "osact4_test": "97741d9d020e713240cc38ad7af318cba63cde166360c07b857aa5559db170c0"
+    }
+  },
+  "train_seconds": 126.2,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2898,
+      "dev_macro_f1": 0.8738
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1411,
+      "dev_macro_f1": 0.8212
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0761,
+      "dev_macro_f1": 0.874
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.028,
+      "dev_macro_f1": 0.8684
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.012,
+      "dev_macro_f1": 0.8661
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0051,
+      "dev_macro_f1": 0.8599
+    }
+  ],
+  "val_macro_f1_before": 0.6911,
+  "val_macro_f1_after": 0.874
+}

@@ -2,7 +2,7 @@ import argparse
 import time
 from pathlib import Path
 
-from DataHandling.DataLoaders import load_splits
+from DataHandling.DataLoaders import check_preprocessing, load_splits, recipe_name
 from DataHandling.preprocess import normalise
 from disguise import TRAIN_SEEDS, TRAIN_SHARES, TRAIN_TRICKS, disguise_for_training
 from metrics import compute
@@ -47,14 +47,16 @@ def finetune_splits(disguised):
 def finetune(path, disguised, again):
     model = BaseModel.load(path)
     cfg = model.cfg
-    # never fine-tune a model that is already a fine-tuned one
-    if str(cfg.get("recipe")).startswith("finetuned"):
+    check_preprocessing(cfg, path)
+    # never fine-tune a model that is already a fine-tuned one (the recipe may start with e.g. newprep-)
+    if "finetuned" in str(cfg.get("recipe")):
         print(f"Skipped {path}: it is already fine-tuned")
         return
 
     recipe = "finetunedclean"
     if disguised:
         recipe = "finetuned"
+    recipe = recipe_name(recipe)
     run_name = make_run_name(cfg, recipe)
     # the run is done when both its model and its json are saved
     model_saved = (RESULTS / "checkpoints" / f"{run_name}.pt").exists()

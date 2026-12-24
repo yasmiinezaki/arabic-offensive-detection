@@ -1,0 +1,114 @@
+{
+  "run": "newprep-finetuned_osact5_gru_full_seed1",
+  "started_from": "newprep-shared_osact5_gru_full_seed1",
+  "config": {
+    "recipe": "newprep-finetuned",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "seed": 1,
+    "batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 3,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "gru",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "hidden_size": 128,
+    "dropout": 0.25,
+    "tune": {
+      "learning_rate": [
+        0.001,
+        0.003
+      ],
+      "dropout": [
+        0.25,
+        0.5
+      ]
+    },
+    "finetune_dataset": "osact4",
+    "finetune_disguised": true
+  },
+  "disguise": {
+    "tricks": [
+      "lookalike",
+      "symbol",
+      "space"
+    ],
+    "shares": [
+      0.2,
+      0.5
+    ],
+    "seeds": {
+      "train": 101,
+      "val": 102
+    }
+  },
+  "sizes": {
+    "train": 5452,
+    "val": 1363
+  },
+  "fingerprints": {
+    "data": {
+      "osact4_train": "e0c4281716a71bd55870890b516e4ecdf027f59ad5067df6f74f571298e128fe",
+      "osact4_val": "cac526f664d91b97eecb828fa25ea3af42027712708f03599fe4b8c3f9bb2bd1",
+      "osact4_test": "97741d9d020e713240cc38ad7af318cba63cde166360c07b857aa5559db170c0"
+    },
+    "osact4_train": "5e56ee36187b5c469221d947e2dfe60767faa9d0c6f00cedbd345d8930580e94",
+    "osact4_val": "e8c4980d58e1a51689ff0e49fb0026458668e7d01278c39160268c008f3d79f0"
+  },
+  "train_seconds": 120.9,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3667,
+      "dev_macro_f1": 0.8146
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2018,
+      "dev_macro_f1": 0.8383
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0956,
+      "dev_macro_f1": 0.8234
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0449,
+      "dev_macro_f1": 0.8328
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0235,
+      "dev_macro_f1": 0.8444
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0123,
+      "dev_macro_f1": 0.8274
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0071,
+      "dev_macro_f1": 0.8444
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0083,
+      "dev_macro_f1": 0.8336
+    }
+  ],
+  "val_macro_f1_before": 0.5996,
+  "val_macro_f1_after": 0.8444
+}

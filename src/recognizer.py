@@ -21,6 +21,8 @@ from utils import get_device, load_config, save_run, set_seed
 #   dictionary  a word that is already real (after removing dots) is kept; otherwise look in the AraVec dictionary
 #               for a real word with one letter with other dots, or the same letters in another order
 #               (the most frequent one wins); if there is none, keep the word
+#   rules       no model at all: every word goes straight to the dictionary step above. The baseline that shows
+#               what the simple rules alone do, so the model only gets credit for what it adds
 # The dictionary is the top `dictionary_size` AraVec words (outside data, not tied to any test set),
 # saved with the recogniser. With keep_real, words in it are left as they are, so real words are never "repaired".
 RECOGNIZER_TRICKS = []
@@ -30,7 +32,7 @@ for _trick in TRAIN_TRICKS:
 
 UNK_ID = 0       # output class of every word outside the vocabulary
 IGNORE = -100    # padding positions, skipped by the loss
-BACKOFFS = ["pass", "dictionary"]
+BACKOFFS = ["pass", "dictionary", "rules"]
 
 # Letters with the same shape that differ only in their dots (Arabic spelling, not taken from the tricks)
 SAME_SHAPE = ["بتثني", "جحخ", "دذ", "رز", "سش", "صض", "طظ", "عغ", "فق"]
@@ -323,6 +325,19 @@ class Recognizer:
         split = []
         for t in tweets:
             split.append(split_words(t))
+
+        # rules only: no model, every word of 3+ letters goes to the dictionary (a real word is kept as it is)
+        if backoff == "rules":
+            out = []
+            for parts, places in split:
+                for place in places:
+                    if len(parts[place]) >= 3:
+                        found = self.from_dictionary(parts[place])
+                        if found:
+                            parts[place] = found
+                out.append("".join(parts))
+            return out
+
         # only tweets with at least one word go to the model
         todo = []
         for parts, places in split:

@@ -1,0 +1,249 @@
+{
+  "run": "recognizer_osact5_osact4_seed1",
+  "config": {
+    "recipe": "shared",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "seed": 1,
+    "batch_size": 32,
+    "epochs": 50,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 5,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "recognizer",
+    "train_datasets": [
+      "osact5",
+      "osact4"
+    ],
+    "hidden_size": 50,
+    "vocab_size": 25000,
+    "corrupt_share": 0.5,
+    "dictionary_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "dictionary_size": 100000
+  },
+  "tricks": [
+    "lookalike",
+    "symbol"
+  ],
+  "vocab_size": 25001,
+  "dictionary_size": 100000,
+  "train_seconds": 2784.6,
+  "epochs": [
+    {
+      "epoch": 1,
+      "loss": 7.7888,
+      "val_word_error": 0.6882
+    },
+    {
+      "epoch": 2,
+      "loss": 6.5138,
+      "val_word_error": 0.5878
+    },
+    {
+      "epoch": 3,
+      "loss": 5.558,
+      "val_word_error": 0.5019
+    },
+    {
+      "epoch": 4,
+      "loss": 4.6818,
+      "val_word_error": 0.4352
+    },
+    {
+      "epoch": 5,
+      "loss": 3.9254,
+      "val_word_error": 0.3814
+    },
+    {
+      "epoch": 6,
+      "loss": 3.2634,
+      "val_word_error": 0.3304
+    },
+    {
+      "epoch": 7,
+      "loss": 2.7083,
+      "val_word_error": 0.2852
+    },
+    {
+      "epoch": 8,
+      "loss": 2.2323,
+      "val_word_error": 0.2476
+    },
+    {
+      "epoch": 9,
+      "loss": 1.8264,
+      "val_word_error": 0.2142
+    },
+    {
+      "epoch": 10,
+      "loss": 1.4976,
+      "val_word_error": 0.1867
+    },
+    {
+      "epoch": 11,
+      "loss": 1.224,
+      "val_word_error": 0.1644
+    },
+    {
+      "epoch": 12,
+      "loss": 0.9962,
+      "val_word_error": 0.1404
+    },
+    {
+      "epoch": 13,
+      "loss": 0.8152,
+      "val_word_error": 0.1264
+    },
+    {
+      "epoch": 14,
+      "loss": 0.67,
+      "val_word_error": 0.1142
+    },
+    {
+      "epoch": 15,
+      "loss": 0.5523,
+      "val_word_error": 0.1036
+    },
+    {
+      "epoch": 16,
+      "loss": 0.4611,
+      "val_word_error": 0.0959
+    },
+    {
+      "epoch": 17,
+      "loss": 0.3891,
+      "val_word_error": 0.0901
+    },
+    {
+      "epoch": 18,
+      "loss": 0.3323,
+      "val_word_error": 0.0875
+    },
+    {
+      "epoch": 19,
+      "loss": 0.2881,
+      "val_word_error": 0.0827
+    },
+    {
+      "epoch": 20,
+      "loss": 0.2534,
+      "val_word_error": 0.0791
+    },
+    {
+      "epoch": 21,
+      "loss": 0.2246,
+      "val_word_error": 0.0744
+    },
+    {
+      "epoch": 22,
+      "loss": 0.2014,
+      "val_word_error": 0.0722
+    },
+    {
+      "epoch": 23,
+      "loss": 0.1828,
+      "val_word_error": 0.0718
+    },
+    {
+      "epoch": 24,
+      "loss": 0.1657,
+      "val_word_error": 0.07
+    },
+    {
+      "epoch": 25,
+      "loss": 0.1518,
+      "val_word_error": 0.0695
+    },
+    {
+      "epoch": 26,
+      "loss": 0.1395,
+      "val_word_error": 0.0685
+    },
+    {
+      "epoch": 27,
+      "loss": 0.1292,
+      "val_word_error": 0.0682
+    },
+    {
+      "epoch": 28,
+      "loss": 0.1186,
+      "val_word_error": 0.0683
+    },
+    {
+      "epoch": 29,
+      "loss": 0.1101,
+      "val_word_error": 0.0666
+    },
+    {
+      "epoch": 30,
+      "loss": 0.1015,
+      "val_word_error": 0.0681
+    },
+    {
+      "epoch": 31,
+      "loss": 0.095,
+      "val_word_error": 0.0655
+    },
+    {
+      "epoch": 32,
+      "loss": 0.0885,
+      "val_word_error": 0.0646
+    },
+    {
+      "epoch": 33,
+      "loss": 0.0824,
+      "val_word_error": 0.0635
+    },
+    {
+      "epoch": 34,
+      "loss": 0.0771,
+      "val_word_error": 0.064
+    },
+    {
+      "epoch": 35,
+      "loss": 0.0719,
+      "val_word_error": 0.0635
+    },
+    {
+      "epoch": 36,
+      "loss": 0.0674,
+      "val_word_error": 0.0654
+    },
+    {
+      "epoch": 37,
+      "loss": 0.0632,
+      "val_word_error": 0.0625
+    },
+    {
+      "epoch": 38,
+      "loss": 0.0592,
+      "val_word_error": 0.064
+    },
+    {
+      "epoch": 39,
+      "loss": 0.0558,
+      "val_word_error": 0.0639
+    },
+    {
+      "epoch": 40,
+      "loss": 0.0523,
+      "val_word_error": 0.0634
+    },
+    {
+      "epoch": 41,
+      "loss": 0.0493,
+      "val_word_error": 0.0654
+    },
+    {
+      "epoch": 42,
+      "loss": 0.0465,
+      "val_word_error": 0.0642
+    }
+  ]
+}

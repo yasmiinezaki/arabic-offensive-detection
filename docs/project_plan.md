@@ -110,7 +110,7 @@ Numbers in brackets refer to the reference list in Section 12.
 | M1 | GRU + AraVec embeddings | Sequence (RNN) | Smallest recurrent model |
 | M2 | BiLSTM + AraVec embeddings | Sequence (RNN) | Standard recurrent model |
 | M3 | CNN-BiLSTM + AraVec embeddings | Sequence (CNN + RNN) | Mazajak-style hybrid [15]; CNN finds local word patterns, BiLSTM reads word order |
-| M4 | MARBERT, fine-tuned | Transformer | Accuracy upper bound; pretrained on 1B Arabic tweets [14] |
+| M4 | MARBERTv2, fine-tuned | Transformer | Accuracy upper bound; pretrained on 1B Arabic tweets [14] |
 | M5 (optional) | Small or distilled Arabic BERT, or small Mamba | Transformer / state-space | Middle point between M1-M3 and M4 in size, speed and accuracy. Only if M1-M4 are finished |
 
 - AraVec [16]: pretrained Arabic word2vec embeddings trained on tweets (we use Twitter, CBOW, 300 dimensions, unigrams).
@@ -202,10 +202,11 @@ The settings follow published work, mainly the closest benchmark [4], which also
 
 | Setting | Value | Source |
 |---|---|---|
-| Optimizer | AdamW, weight decay 0.01, 10% warm-up | [4] |
+| Optimizer | AdamW, weight decay 0.01 | [4] |
+| Warm-up | Learning rate rises over the first epoch, then stays constant | Our choice (no fixed end to decay towards) |
 | Batch size | 32 | [4] |
-| Learning rate | Chosen on val: 0.00001 or 0.00002 | 0.00001 in [24], 0.00002 in [4] |
-| Epochs | Up to 5 | [25]; [4] uses 3 |
+| Learning rate | Chosen on val: 0.000002 or 0.00001 | 0.000002 in [14], 0.00001 in [24] |
+| Epochs | No fixed number: stop after 5 without improvement on val (30 at most, as a safety limit) | Our choice; [14] trains for 25 |
 | Maximum length | 128 word pieces | [25]; [4] uses 64 |
 
 **How the settings are chosen**
@@ -214,7 +215,7 @@ The settings follow published work, mainly the closest benchmark [4], which also
 2. **Lock the settings.** Nobody changes them after this.
 3. **Final runs:** 4 models x 3 seeds = 12, including the BiLSTM again, because its first runs used older settings.
 
-MARBERT's authors [14] fine-tuned with a much smaller learning rate (0.000002) for 25 epochs. We do not follow this because it needs about 5 times more training, and we state it in the report.
+MARBERT was first trained with learning rate 0.00001 or 0.00002 for up to 5 epochs (version 1). It reached its best val score after 2 epochs and then overfitted, so we retrained it (version 2) as MARBERTv2 (`UBC-NLP/MARBERTv2`, the same word pieces as MARBERT, pretrained on more data [14]), with the much smaller learning rate of MARBERT's authors [14] and no fixed number of epochs. MARBERT therefore stops after 5 epochs without improvement, the small models after 3; we state this in the report. Only version 2 results are reported.
 
 ### Fine-tuning settings (flow 3)
 

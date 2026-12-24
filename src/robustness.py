@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from DataHandling.DataLoaders import PROCESSED_PATH, check_preprocessing
 from DataHandling.embeddings import unk_rate
 from DataHandling.preprocess import normalise
 from disguise import TEST_SEED, TRICKS, disguise
@@ -45,10 +46,11 @@ def test_versions(raw, shares, seed):
 # With a recogniser, every version (the clean one too) is repaired first.
 def test_checkpoint(path, dataset, shares, seed, recognizer=None, predictions_dir=PREDICTIONS, backoff="pass",
                     keep_real=False):
-    df = pd.read_csv(f"data/processed/{dataset}_test.csv")
+    df = pd.read_csv(f"{PROCESSED_PATH}/{dataset}_test.csv")
     raw = df["raw"].fillna("").astype(str).tolist()
     labels = df["label"].tolist()
     model = BaseModel.load(path)
+    check_preprocessing(model.cfg, path)
 
     # the clean tweets as the model sees them, to count what each trick changed
     clean = []

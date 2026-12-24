@@ -1,6 +1,24 @@
+import os
+
 import pandas as pd
 
-PROCESSED_PATH = "data/processed"
+# Which preprocessing the data was built with. Unset = the team's original data (data/processed).
+# PREPROCESSING=newprep = the new cleaning (data/processed_newprep); run names then start with "newprep-".
+PREPROCESSING = os.environ.get("PREPROCESSING", "")
+PROCESSED_PATH = f"data/processed_{PREPROCESSING}" if PREPROCESSING else "data/processed"
+
+
+def recipe_name(recipe: str) -> str:
+    """The recipe as it appears in run names: e.g. shared -> newprep-shared with the new preprocessing."""
+    return f"{PREPROCESSING}-{recipe}" if PREPROCESSING else recipe
+
+
+def check_preprocessing(cfg: dict, what: str) -> None:
+    """Stop if a checkpoint was trained with another preprocessing than the one selected now."""
+    trained = str(cfg.get("recipe", "")).split("-")[0] if "-" in str(cfg.get("recipe", "")) else ""
+    if trained != PREPROCESSING:
+        raise SystemExit(f"STOP: {what} was trained with preprocessing '{trained or 'original'}', but "
+                         f"PREPROCESSING is '{PREPROCESSING or 'original'}'. Set the same one.")
 
 
 # read one processed csv; empty tweets come back as "" instead of NaN

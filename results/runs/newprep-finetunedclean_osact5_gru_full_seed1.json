@@ -1,0 +1,83 @@
+{
+  "run": "newprep-finetunedclean_osact5_gru_full_seed1",
+  "started_from": "newprep-shared_osact5_gru_full_seed1",
+  "config": {
+    "recipe": "newprep-finetunedclean",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "seed": 1,
+    "batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 3,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "gru",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "hidden_size": 128,
+    "dropout": 0.25,
+    "tune": {
+      "learning_rate": [
+        0.001,
+        0.003
+      ],
+      "dropout": [
+        0.25,
+        0.5
+      ]
+    },
+    "finetune_dataset": "osact4",
+    "finetune_disguised": false
+  },
+  "disguise": null,
+  "sizes": {
+    "train": 5452,
+    "val": 1363
+  },
+  "fingerprints": {
+    "data": {
+      "osact4_train": "e0c4281716a71bd55870890b516e4ecdf027f59ad5067df6f74f571298e128fe",
+      "osact4_val": "cac526f664d91b97eecb828fa25ea3af42027712708f03599fe4b8c3f9bb2bd1",
+      "osact4_test": "97741d9d020e713240cc38ad7af318cba63cde166360c07b857aa5559db170c0"
+    }
+  },
+  "train_seconds": 46.7,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2951,
+      "dev_macro_f1": 0.8228
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1384,
+      "dev_macro_f1": 0.8849
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0677,
+      "dev_macro_f1": 0.852
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0338,
+      "dev_macro_f1": 0.8763
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.016,
+      "dev_macro_f1": 0.8407
+    }
+  ],
+  "val_macro_f1_before": 0.6487,
+  "val_macro_f1_after": 0.8849
+}

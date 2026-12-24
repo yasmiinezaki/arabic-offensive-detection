@@ -4,7 +4,7 @@ from datetime import datetime
 import pandas as pd
 
 import models
-from DataHandling.DataLoaders import load_splits
+from DataHandling.DataLoaders import load_splits, recipe_name
 from DataHandling.preprocess import normalise
 from disguise import TRAIN_SEEDS, TRAIN_SHARES, TRAIN_TRICKS, disguise_for_training
 from metrics import compute
@@ -47,6 +47,7 @@ def main():
         cfg["recipe"] = "disguised"
         cfg["train_disguised"] = True
         cfg["train_disguise"] = {"tricks": TRAIN_TRICKS, "shares": TRAIN_SHARES, "seeds": TRAIN_SEEDS}
+    cfg["recipe"] = recipe_name(cfg["recipe"])  # e.g. newprep-shared with PREPROCESSING=newprep
     set_seed(cfg["seed"])
     run_name = make_run_name(cfg)
     print(f"Run: {run_name}")

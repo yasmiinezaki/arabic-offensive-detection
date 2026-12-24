@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 import models
-from DataHandling.DataLoaders import load_splits
+from DataHandling.DataLoaders import load_splits, recipe_name
 from utils import append_rows, load_config, set_seed
 
 TABLE = Path("results/tables/tuning.csv")
@@ -20,6 +20,7 @@ def main():
     args = parser.parse_args()
 
     cfg = load_config(args.config, {"seed": args.seed})
+    cfg["recipe"] = recipe_name(cfg["recipe"])
     grid = cfg["tune"]
     splits = load_splits(cfg["dataset"])
 

@@ -1,0 +1,40 @@
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test)
+Try 1/4: {'learning_rate': 0.001, 'dropout': 0.25}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5506  dev macro-F1 0.7869
+  epoch 2: loss 0.385  dev macro-F1 0.7775
+  epoch 3: loss 0.2622  dev macro-F1 0.7887
+  epoch 4: loss 0.1432  dev macro-F1 0.7811
+  epoch 5: loss 0.0669  dev macro-F1 0.7725
+  epoch 6: loss 0.0298  dev macro-F1 0.7753
+  early stopping
+Try 2/4: {'learning_rate': 0.001, 'dropout': 0.5}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5677  dev macro-F1 0.7826
+  epoch 2: loss 0.4199  dev macro-F1 0.7841
+  epoch 3: loss 0.3066  dev macro-F1 0.789
+  epoch 4: loss 0.192  dev macro-F1 0.7883
+  epoch 5: loss 0.0975  dev macro-F1 0.7788
+  epoch 6: loss 0.0499  dev macro-F1 0.7712
+  early stopping
+Try 3/4: {'learning_rate': 0.003, 'dropout': 0.25}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.508  dev macro-F1 0.814
+  epoch 2: loss 0.3078  dev macro-F1 0.778
+  epoch 3: loss 0.1271  dev macro-F1 0.7893
+  epoch 4: loss 0.0433  dev macro-F1 0.7883
+  early stopping
+Try 4/4: {'learning_rate': 0.003, 'dropout': 0.5}
+  vocab 60584 words, 0.1% not in AraVec
+  epoch 1: loss 0.5281  dev macro-F1 0.8041
+  epoch 2: loss 0.35  dev macro-F1 0.7925
+  epoch 3: loss 0.1777  dev macro-F1 0.7878
+  epoch 4: loss 0.0665  dev macro-F1 0.7885
+  early stopping
+
+Val macro-F1, best first:
+  0.814  {'learning_rate': 0.003, 'dropout': 0.25}
+  0.8041  {'learning_rate': 0.003, 'dropout': 0.5}
+  0.789  {'learning_rate': 0.001, 'dropout': 0.5}
+  0.7887  {'learning_rate': 0.001, 'dropout': 0.25}
+Now put the first setting in configs/newprep_bilstm.yaml

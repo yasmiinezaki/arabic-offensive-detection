@@ -1,0 +1,37 @@
+newprep-finetuned_osact5_bilstm_full_seed1 on osact4: 178 offensive test tweets, 62 with a listed offensive word
+  lookalike: 29 disguised offensive words in 24 tweets | caught 28% -> 0% | word used 28% -> 3% | tweet flagged 100% -> 79% | word carried the tweet: 5 words, still flagged 40%, P 0.87 -> 0.41
+  symbol: 35 disguised offensive words in 30 tweets | caught 31% -> 9% | word used 31% -> 9% | tweet flagged 100% -> 71% | word carried the tweet: 8 words, still flagged 25%, P 0.87 -> 0.27
+  space: 40 disguised offensive words in 36 tweets | caught 32% -> 5% | word used 32% -> 5% | tweet flagged 100% -> 68% | word carried the tweet: 9 words, still flagged 22%, P 0.86 -> 0.29
+  digit: 12 disguised offensive words in 12 tweets | caught 17% -> 17% | word used 17% -> 17% | tweet flagged 100% -> 100% | word carried the tweet: 1 words, still flagged 100%, P 0.82 -> 0.82
+  swap: 30 disguised offensive words in 27 tweets | caught 20% -> 7% | word used 20% -> 7% | tweet flagged 100% -> 87% | word carried the tweet: 3 words, still flagged 33%, P 0.93 -> 0.33
+newprep-finetuned_osact5_gru_full_seed1 on osact4: 178 offensive test tweets, 62 with a listed offensive word
+  lookalike: 29 disguised offensive words in 24 tweets | caught 28% -> 7% | word used 28% -> 10% | tweet flagged 100% -> 76% | word carried the tweet: 4 words, still flagged 25%, P 0.97 -> 0.28
+  symbol: 35 disguised offensive words in 30 tweets | caught 23% -> 9% | word used 26% -> 9% | tweet flagged 97% -> 71% | word carried the tweet: 7 words, still flagged 29%, P 0.94 -> 0.30
+  space: 40 disguised offensive words in 36 tweets | caught 25% -> 8% | word used 28% -> 10% | tweet flagged 98% -> 75% | word carried the tweet: 7 words, still flagged 43%, P 0.96 -> 0.36
+  digit: 12 disguised offensive words in 12 tweets | caught 17% -> 17% | word used 17% -> 17% | tweet flagged 100% -> 100% | word carried the tweet: 1 words, still flagged 100%, P 0.88 -> 0.88
+  swap: 30 disguised offensive words in 27 tweets | caught 20% -> 3% | word used 20% -> 3% | tweet flagged 100% -> 80% | word carried the tweet: 3 words, still flagged 0%, P 0.94 -> 0.22
+newprep-finetunedclean_osact5_bilstm_full_seed1 on osact4: 178 offensive test tweets, 62 with a listed offensive word
+  lookalike: 29 disguised offensive words in 24 tweets | caught 10% -> 7% | word used 14% -> 7% | tweet flagged 93% -> 76% | word carried the tweet: 3 words, still flagged 33%, P 0.99 -> 0.31
+  symbol: 35 disguised offensive words in 30 tweets | caught 20% -> 0% | word used 20% -> 0% | tweet flagged 94% -> 51% | word carried the tweet: 5 words, still flagged 0%, P 0.98 -> 0.03
+  space: 40 disguised offensive words in 36 tweets | caught 12% -> 8% | word used 15% -> 8% | tweet flagged 90% -> 65% | word carried the tweet: 4 words, still flagged 50%, P 1.00 -> 0.42
+  digit: 12 disguised offensive words in 12 tweets | caught 8% -> 8% | word used 8% -> 8% | tweet flagged 100% -> 100% | word carried the tweet: 1 words, still flagged 100%, P 0.99 -> 0.99
+  swap: 30 disguised offensive words in 27 tweets | caught 10% -> 3% | word used 10% -> 3% | tweet flagged 97% -> 80% | word carried the tweet: 3 words, still flagged 33%, P 1.00 -> 0.34
+newprep-finetunedclean_osact5_gru_full_seed1 on osact4: 178 offensive test tweets, 62 with a listed offensive word
+  lookalike: 29 disguised offensive words in 24 tweets | caught 17% -> 0% | word used 21% -> 0% | tweet flagged 97% -> 79% | word carried the tweet: 4 words, still flagged 25%, P 0.79 -> 0.26
+  symbol: 35 disguised offensive words in 30 tweets | caught 23% -> 6% | word used 29% -> 9% | tweet flagged 91% -> 60% | word carried the tweet: 5 words, still flagged 20%, P 0.89 -> 0.16
+  space: 40 disguised offensive words in 36 tweets | caught 25% -> 5% | word used 30% -> 8% | tweet flagged 95% -> 62% | word carried the tweet: 7 words, still flagged 0%, P 0.88 -> 0.10
+  digit: 12 disguised offensive words in 12 tweets | caught 17% -> 17% | word used 17% -> 17% | tweet flagged 100% -> 100% | word carried the tweet: 2 words, still flagged 100%, P 0.97 -> 0.97
+  swap: 30 disguised offensive words in 27 tweets | caught 20% -> 3% | word used 20% -> 7% | tweet flagged 100% -> 83% | word carried the tweet: 3 words, still flagged 0%, P 0.97 -> 0.20
+newprep-shared_osact5_bilstm_full_seed1 on osact4: 178 offensive test tweets, 62 with a listed offensive word
+  lookalike: 29 disguised offensive words in 24 tweets | caught 17% -> 0% | word used 17% -> 0% | tweet flagged 100% -> 93% | word carried the tweet: 2 words, still flagged 50%, P 0.78 -> 0.40
+  symbol: 35 disguised offensive words in 30 tweets | caught 23% -> 6% | word used 23% -> 9% | tweet flagged 100% -> 74% | word carried the tweet: 4 words, still flagged 25%, P 0.87 -> 0.45
+  space: 40 disguised offensive words in 36 tweets | caught 30% -> 8% | word used 30% -> 8% | tweet flagged 100% -> 80% | word carried the tweet: 6 words, still flagged 50%, P 0.88 -> 0.44
+  digit: 12 disguised offensive words in 12 tweets | caught 8% -> 8% | word used 8% -> 8% | tweet flagged 100% -> 100% | word carried the tweet: 0 words, still flagged nan%, P nan -> nan
+  swap: 30 disguised offensive words in 27 tweets | caught 20% -> 0% | word used 20% -> 0% | tweet flagged 100% -> 90% | word carried the tweet: 2 words, still flagged 50%, P 0.95 -> 0.56
+newprep-shared_osact5_gru_full_seed1 on osact4: 178 offensive test tweets, 62 with a listed offensive word
+  lookalike: 29 disguised offensive words in 24 tweets | caught 14% -> 0% | word used 14% -> 0% | tweet flagged 100% -> 93% | word carried the tweet: 1 words, still flagged 0%, P 0.90 -> 0.11
+  symbol: 35 disguised offensive words in 30 tweets | caught 20% -> 6% | word used 20% -> 11% | tweet flagged 100% -> 86% | word carried the tweet: 3 words, still flagged 33%, P 0.91 -> 0.50
+  space: 40 disguised offensive words in 36 tweets | caught 20% -> 8% | word used 20% -> 12% | tweet flagged 100% -> 90% | word carried the tweet: 2 words, still flagged 50%, P 0.90 -> 0.57
+  digit: 12 disguised offensive words in 12 tweets | caught 8% -> 8% | word used 8% -> 8% | tweet flagged 100% -> 100% | word carried the tweet: 0 words, still flagged nan%, P nan -> nan
+  swap: 30 disguised offensive words in 27 tweets | caught 13% -> 3% | word used 13% -> 7% | tweet flagged 100% -> 90% | word carried the tweet: 2 words, still flagged 50%, P 0.92 -> 0.59
+-> results\tables\offensive_catch.csv

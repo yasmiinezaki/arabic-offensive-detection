@@ -27,7 +27,7 @@
   "osact5_train": {
     "tweets": 7100,
     "offensive": 2536,
-    "sha256": "bd372e6f8f0a1b7ad517519bf80a23d1be3fe402913b03568126f1c7679a7db3"
+    "sha256": "c1fe99d3e03a8dc0bd2c9c1e8b40a58e493e260a6b217a36c9cebe354bb460d9"
   },
   "osact5_val": {
     "tweets": 1775,

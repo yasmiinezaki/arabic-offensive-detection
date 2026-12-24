@@ -4,9 +4,16 @@ disguised tweet -> recogniser -> repaired tweet -> normalise() -> classifier (un
 
 Each word is described by its first letter, its last letter and the counts of the letters in between (semi-character),
 read by a BiLSTM over the whole tweet, which predicts the intended word. When it predicts <unk>, the backoff decides:
-  pass      keep the word as it is
-  neutral   replace it with a common word (NEUTRAL)
-Before that, digits inside words are undone by the same rule as in normalise(); dots inside words are left to the model.
+  pass        keep the word as it is
+  neutral     replace it with a common word (NEUTRAL)
+  dictionary  a word that is already real (after removing dots) is kept; otherwise look for a real word in the AraVec
+              dictionary: one letter with other dots, or the same letters in another order; the most frequent one
+              wins, otherwise keep the word
+Before that, light_normalise() (the safe part of normalise()) unifies letter forms and turns digits inside words
+into letters, so the vocabulary is not spent on spelling variants. Dots inside words are left to the model.
+
+The dictionary is the top `dictionary_size` words of AraVec (outside data, not tied to any test set), stored in the
+saved recogniser. With keep_real, words that are in it are left as they are, so real words are never "repaired".
 
 Trained on the clean OSACT 2022 training tweets, disguising words with TRAIN_TRICKS only, so digit and swap stay
 unseen. `space` is left out: it turns one word into two, which a word-by-word recogniser cannot join again.
@@ -27,15 +34,18 @@ from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence, pad_se
 
 from DataHandling.DataLoaders import load_splits
 from DataHandling.fingerprint import check_data
-from DataHandling.preprocess import digits_to_letters
+from DataHandling.preprocess import light_normalise
 from disguise import TRAIN_SEEDS, TRAIN_TRICKS, TRICKS
 from run import RESULTS, load_config, set_seed
 
 UNK_ID = 0       # output class of every word outside the vocabulary
 IGNORE = -100    # padding positions, skipped by the loss
 NEUTRAL = "في"
-BACKOFFS = ["pass", "neutral"]
+BACKOFFS = ["pass", "neutral", "dictionary"]
 RECOGNIZER_TRICKS = [t for t in TRAIN_TRICKS if t != "space"]
+# Letters with the same shape that differ only in their dots (Arabic spelling, not taken from the tricks)
+SAME_SHAPE = ["بتثني", "جحخ", "دذ", "رز", "سش", "صض", "طظ", "عغ", "فق"]
+OTHER_DOTS = {c: group.replace(c, "") for group in SAME_SHAPE for c in group}
 
 LETTERS = [chr(c) for c in [*range(0x0621, 0x063B), *range(0x0641, 0x064B)]]
 CHARS = {c: i for i, c in enumerate(LETTERS + list("0123456789."), start=1)}  # 0 = any other character
@@ -43,19 +53,19 @@ CHARS = {c: i for i, c in enumerate(LETTERS + list("0123456789."), start=1)}  # 
 # A word: Arabic letters, possibly with the digits and dots that the tricks put in
 _TOKEN = re.compile(r"[\u0621-\u063A\u0641-\u064A0-9.]+")
 _SKIP = re.compile(r"(https?://\S+|www\.\S+|@\w+)")      # links and mentions stay as they are
-_MARKS = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670\u0640]")  # diacritics and tatweel
 _ARABIC = re.compile(r"[\u0621-\u063A\u0641-\u064A]")
+_ARABIC_WORD = re.compile(r"[\u0621-\u063A\u0641-\u064A]+")
 
 
 # Split a tweet into parts and mark which parts are words: (parts, positions of the words).
 # Dots at the start or end of a word are punctuation, so they are not part of it.
 def split_words(tweet):
     parts, places = [], []
-    for chunk in _SKIP.split(_MARKS.sub("", tweet)):
+    for chunk in _SKIP.split(tweet):
         if _SKIP.fullmatch(chunk):
             parts.append(chunk)
             continue
-        chunk = digits_to_letters(chunk)  # the same rule as normalise(); dots inside words are left to the model
+        chunk = light_normalise(chunk)  # the safe part of normalise(); dots inside words are left to the model
         end = 0
         for match in _TOKEN.finditer(chunk):
             word = match.group().strip(".")
@@ -176,11 +186,50 @@ class Recognizer:
         self.net.load_state_dict(best_weights)
         return log
 
+    # The top `size` AraVec words (most frequent first), spelled as light_normalise() spells them
+    def build_dictionary(self, path, size):
+        from gensim.models import Word2Vec
+        words = (light_normalise(w) for w in Word2Vec.load(path, mmap="r").wv.index_to_key)
+        words = (w for w in words if len(w) >= 2 and _ARABIC_WORD.fullmatch(w))  # Arabic words only, no punctuation
+        self.dictionary = list(dict.fromkeys(words))[:size]
+        for old in ("_rank", "_by_letters"):  # lookup tables of an earlier dictionary
+            self.__dict__.pop(old, None)
+
+    # Lookup tables for the dictionary backoff: word -> frequency rank, letters -> most frequent word
+    def _dictionary_index(self):
+        if not getattr(self, "dictionary", None):
+            raise ValueError("This recogniser has no dictionary: train it again with the current recognizer.py")
+        if not hasattr(self, "_rank"):
+            self._rank = {w: i for i, w in enumerate(self.dictionary)}
+            self._by_letters = {}
+            for w in self.dictionary:  # most frequent first, so setdefault keeps the most frequent word
+                self._by_letters.setdefault((w[0], w[-1], "".join(sorted(w[1:-1]))), w)
+        return self._rank, self._by_letters
+
+    # A real word close to `word`: dots removed, one middle letter with other dots, or the same letters in another
+    # order (first and last letters fixed). The most frequent candidate wins; None if there is none.
+    def from_dictionary(self, word):
+        rank, by_letters = self._dictionary_index()
+        word = word.replace(".", "")
+        if len(word) < 2:
+            return None
+        if word in rank:  # already a real word (perhaps after removing dots): keep it, not a more frequent neighbour
+            return word
+        candidates = []
+        for i in range(1, len(word) - 1):
+            candidates += [word[:i] + other + word[i + 1:] for other in OTHER_DOTS.get(word[i], "")]
+        candidates.append(by_letters.get((word[0], word[-1], "".join(sorted(word[1:-1])))))
+        found = [c for c in candidates if c in rank]
+        return min(found, key=rank.get) if found else None
+
     # Repair every word of every RAW tweet (call this before normalise()).
     # keep_known: leave words that are already in the vocabulary as they are, and repair only the unknown ones.
-    def correct(self, tweets, backoff="pass", keep_known=False):
+    # keep_real: leave words that are in the AraVec dictionary as they are (real words are never "repaired").
+    def correct(self, tweets, backoff="pass", keep_known=False, keep_real=False):
         if backoff not in BACKOFFS:
             raise ValueError(f"Unknown backoff '{backoff}'. Available: {BACKOFFS}")
+        if backoff == "dictionary" or keep_real:
+            rank, _ = self._dictionary_index()
         self.net.eval()
         split = [split_words(t) for t in tweets]
         todo = [(parts, places) for parts, places in split if places]
@@ -196,10 +245,14 @@ class Recognizer:
                             continue
                         if keep_known and parts[place] in self.ids:  # already a real word: trust it
                             continue
+                        if keep_real and parts[place] in rank:      # a real AraVec word: trust it
+                            continue
                         if word_id != UNK_ID:
                             parts[place] = self.words[word_id]
                         elif backoff == "neutral":
                             parts[place] = NEUTRAL
+                        elif backoff == "dictionary":
+                            parts[place] = self.from_dictionary(parts[place]) or parts[place]
         return ["".join(parts) for parts, _ in split]
 
     def save(self, path):
@@ -245,10 +298,12 @@ def main():
     start = time.time()
     epoch_log = model.fit(sentences_of(splits["train"]), sentences_of(splits["val"]))
     train_seconds = round(time.time() - start, 1)
+    model.build_dictionary(cfg["dictionary_path"], cfg["dictionary_size"])
 
     for folder in ("runs", "checkpoints"):
         (RESULTS / folder).mkdir(parents=True, exist_ok=True)
     details = {"run": run_name, "config": cfg, "tricks": RECOGNIZER_TRICKS, "vocab_size": len(model.words),
+               "dictionary_size": len(model.dictionary),
                "data_fingerprints": data_fingerprints, "train_seconds": train_seconds, "epochs": epoch_log}
     with open(RESULTS / "runs" / f"{run_name}.json", "w", encoding="utf-8") as f:
         json.dump(details, f, indent=2, ensure_ascii=False)

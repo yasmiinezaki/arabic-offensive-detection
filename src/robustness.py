@@ -14,7 +14,8 @@ Writes
 Running it again for a checkpoint replaces its old rows, so models can be added one at a time.
 
 With --recognizer, every tweet is first repaired by the word recogniser (src/recognizer.py). Those results go to
-  results/tables/robustness_recognizer_<backoff>.csv and results/predictions/recognizer_<backoff>/
+  results/tables/robustness_recognizer_<variant>.csv and results/predictions/recognizer_<variant>/
+(variant = the backoff, plus _keep with --keep-known and _real with --keep-real)
 so the results without it are kept for comparison.
 """
 import argparse
@@ -48,7 +49,7 @@ def token_stats(model, texts):
 
 
 def test_checkpoint(path, dataset, shares, seed, recognizer=None, backoff=None, predictions_dir=PREDICTIONS,
-                    skip_check=False, keep_known=False):
+                    skip_check=False, keep_known=False, keep_real=False):
     df = pd.read_csv(f"data/processed/{dataset}_test.csv")
     raw, labels = df["raw"].fillna("").astype(str).tolist(), df["label"].tolist()
     model = BaseModel.load(path)
@@ -71,7 +72,7 @@ def test_checkpoint(path, dataset, shares, seed, recognizer=None, backoff=None, 
         print("  other shares or seed than the team's: do not mix these scores with the report's")
 
     if recognizer:  # after the check, so the disguised tweets are still verified
-        versions = [(trick, share, [normalise(t) for t in recognizer.correct(tweets, backoff, keep_known)], words_changed)
+        versions = [(trick, share, [normalise(t) for t in recognizer.correct(tweets, backoff, keep_known, keep_real)], words_changed)
                     for (trick, share, _, words_changed), tweets in zip(versions, raw_versions)]
 
     rows, predictions = [], {"label": labels}
@@ -106,12 +107,14 @@ def main():
     ap.add_argument("--skip-check", action="store_true", help="do not compare the disguised tweets with the team's")
     ap.add_argument("--keep-known", action="store_true",
                     help="the recogniser leaves words already in its vocabulary unchanged")
+    ap.add_argument("--keep-real", action="store_true",
+                    help="the recogniser leaves words that are in its AraVec dictionary unchanged")
     args = ap.parse_args()
 
     recognizer, table, predictions_dir = None, TABLE, PREDICTIONS
     if args.recognizer:
         recognizer = Recognizer.load(args.recognizer)
-        variant = args.backoff + ("_keep" if args.keep_known else "")
+        variant = args.backoff + ("_keep" if args.keep_known else "") + ("_real" if args.keep_real else "")
         table = TABLE.with_name(f"robustness_recognizer_{variant}.csv")
         predictions_dir = PREDICTIONS / f"recognizer_{variant}"
 
@@ -124,7 +127,7 @@ def main():
         print(f"Testing {path}")
         for dataset in args.datasets:
             new = test_checkpoint(path, dataset, args.shares, args.seed, recognizer, args.backoff, predictions_dir,
-                                  args.skip_check, args.keep_known)
+                                  args.skip_check, args.keep_known, args.keep_real)
             if table.exists():
                 old = pd.read_csv(table)
                 same = (old["run"] == Path(path).stem) & (old["test_set"] == dataset)

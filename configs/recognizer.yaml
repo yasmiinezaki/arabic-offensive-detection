@@ -6,4 +6,6 @@ corrupt_share: 0.5       # share of words disguised during training; the rest te
 learning_rate: 0.001
 batch_size: 32
 epochs: 50
-patience: 5              # stop after this many epochs with no drop in val word error rate
+dictionary_path: embeddings/aravec/full_uni_cbow_300_twitter.mdl   # AraVec: outside data, not tied to any test set
+dictionary_size: 100000  # most frequent AraVec words: the dictionary backoff and --keep-real use them
+patience: 5             # stop after this many epochs with no drop in val word error rate

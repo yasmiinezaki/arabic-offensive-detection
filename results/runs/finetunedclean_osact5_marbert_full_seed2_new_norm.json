@@ -1,0 +1,91 @@
+{
+  "run": "finetunedclean_osact5_marbert_full_seed2",
+  "started_from": "shared_osact5_marbert_full_seed2",
+  "config": {
+    "recipe": "finetunedclean",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "val_size": "auto",
+    "seed": 2,
+    "batch_size": 32,
+    "epochs": null,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.0,
+    "patience": 5,
+    "class_weights": true,
+    "max_len": 128,
+    "model": "marbert",
+    "pretrained": "UBC-NLP/MARBERTv2",
+    "max_epochs": 30,
+    "warmup_epochs": 1,
+    "tune": {
+      "learning_rate": [
+        2e-06,
+        1e-05
+      ]
+    },
+    "finetune_dataset": "osact4",
+    "finetune_disguised": false
+  },
+  "disguise": null,
+  "sizes": {
+    "train": 5452,
+    "val": 1363
+  },
+  "fingerprints": {
+    "data": {
+      "osact4_train": "e0c4281716a71bd55870890b516e4ecdf027f59ad5067df6f74f571298e128fe",
+      "osact4_val": "cac526f664d91b97eecb828fa25ea3af42027712708f03599fe4b8c3f9bb2bd1",
+      "osact4_test": "97741d9d020e713240cc38ad7af318cba63cde166360c07b857aa5559db170c0"
+    }
+  },
+  "train_seconds": 571.1,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2118,
+      "dev_macro_f1": 0.9156
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1726,
+      "dev_macro_f1": 0.8972
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0972,
+      "dev_macro_f1": 0.936
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0604,
+      "dev_macro_f1": 0.9186
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0403,
+      "dev_macro_f1": 0.927
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0198,
+      "dev_macro_f1": 0.9261
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0185,
+      "dev_macro_f1": 0.9299
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0029,
+      "dev_macro_f1": 0.9308
+    }
+  ],
+  "val_macro_f1_before": 0.8384,
+  "val_macro_f1_after": 0.936
+}

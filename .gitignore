@@ -23,3 +23,5 @@ results/checkpoints/*
 Thumbs.db
 .vscode/
 .idea/
+# Small word recogniser, pushed so that Kaggle can use it
+!results/checkpoints/recognizer_osact5_osact4_seed1.pt

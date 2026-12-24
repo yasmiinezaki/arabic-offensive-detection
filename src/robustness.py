@@ -95,8 +95,8 @@ def test_checkpoint(path, dataset, shares, seed, recognizer=None, predictions_di
 
 # Test saved models (clean, fine-tuned or flow 4) on the clean and disguised test tweets. No training.
 # Running it again for a checkpoint replaces its old rows in the table, so models can be added one at a time.
-# With --recognizer the results go to robustness_recognizer_<variant>.csv and predictions/recognizer_<variant>/
-# (variant = the backoff, plus _real with --keep-real)
+# With --recognizer the results go to robustness_<variant>.csv and predictions/<variant>/
+# (variant = the recogniser's name and the backoff, plus _real with --keep-real)
 #   python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"
 def main():
     parser = argparse.ArgumentParser()
@@ -113,14 +113,15 @@ def main():
     recognizer = None
     table = TABLE
     predictions_dir = PREDICTIONS
-    # with a recogniser the results go to their own table and folder, e.g. robustness_recognizer_dictionary_real.csv
+    # with a recogniser the results go to their own table and folder, named after the recogniser and the backoff,
+    # e.g. robustness_recognizer_osact5_seed1_dictionary_real.csv, so two recognisers never overwrite each other
     if args.recognizer:
         recognizer = Recognizer.load(args.recognizer)
-        variant = args.backoff
+        variant = Path(args.recognizer).stem + "_" + args.backoff
         if args.keep_real:
             variant += "_real"
-        table = TABLE.with_name(f"robustness_recognizer_{variant}.csv")
-        predictions_dir = PREDICTIONS / f"recognizer_{variant}"
+        table = TABLE.with_name(f"robustness_{variant}.csv")
+        predictions_dir = PREDICTIONS / variant
 
     paths = find_files(args.checkpoints)
     if not paths:

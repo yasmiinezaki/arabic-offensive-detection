@@ -391,8 +391,19 @@ def sentences_of(df):
     return out
 
 
-# Train the recogniser on the clean training tweets of a dataset (it never sees the labels)
+# The datasets the recogniser learns from: `train_datasets` in the config, or else only `dataset`
+def training_datasets(cfg):
+    return cfg.get("train_datasets") or [cfg["dataset"]]
+
+
+# Name of the saved recogniser, e.g. recognizer_osact5_seed1 or recognizer_osact5_osact4_seed1
+def recognizer_name(cfg):
+    return f"recognizer_{'_'.join(training_datasets(cfg))}_seed{cfg['seed']}"
+
+
+# Train the recogniser on the clean training tweets of one or more datasets (it never sees the labels)
 #   python src/recognizer.py --config configs/recognizer.yaml
+#   python src/recognizer.py --config configs/recognizer_more.yaml   (OSACT 2022 + OSACT 2020, bigger vocabulary)
 def main():
     # import the class from the module, not from __main__, so robustness.py can load the saved file
     from recognizer import Recognizer
@@ -403,13 +414,21 @@ def main():
     args = parser.parse_args()
     cfg = load_config(args.config, {"seed": args.seed})
     set_seed(cfg["seed"])
-    run_name = f"recognizer_{cfg['dataset']}_seed{cfg['seed']}"
+    run_name = recognizer_name(cfg)
     print(f"Run: {run_name}")
 
-    splits = load_splits(cfg["dataset"])
+    # the train and val tweets of every dataset it learns from, put together
+    train = []
+    val = []
+    for name in training_datasets(cfg):
+        splits = load_splits(name)
+        train += sentences_of(splits["train"])
+        val += sentences_of(splits["val"])
+    print(f"  {len(train)} train and {len(val)} val tweets")
+
     model = Recognizer(cfg)
     start = time.time()
-    epoch_log = model.fit(sentences_of(splits["train"]), sentences_of(splits["val"]))
+    epoch_log = model.fit(train, val)
     train_seconds = round(time.time() - start, 1)
     # the dictionary is not learned, it is read from AraVec after training
     model.build_dictionary(cfg["dictionary_path"], cfg["dictionary_size"])

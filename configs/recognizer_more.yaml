@@ -1,0 +1,14 @@
+# Word recogniser with more training data: configs/recognizer.yaml, but it learns from the train and val tweets
+# of OSACT 2022 AND OSACT 2020, and keeps more words. Overrides configs/base.yaml.
+# OSACT 2020 test is then "home ground" for it (same source as its training tweets); L-HSAB is the fair test.
+model: recognizer
+train_datasets: [osact5, osact4]
+hidden_size: 50          # per direction, as in the paper
+vocab_size: 25000        # most frequent training words; every other word is <unk>
+corrupt_share: 0.5       # share of words disguised during training; the rest teach it to leave clean words alone
+learning_rate: 0.001
+batch_size: 32
+epochs: 50
+dictionary_path: embeddings/aravec/full_uni_cbow_300_twitter.mdl   # AraVec: outside data, not tied to any test set
+dictionary_size: 100000  # most frequent AraVec words: the dictionary backoff and --keep-real use them
+patience: 5             # stop after this many epochs with no drop in val word error rate

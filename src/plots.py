@@ -1,6 +1,11 @@
 """Comparison figures for every result that is pushed to results/ (no models or GPU needed).
 
     python src/plots.py [--output results/figures] [--recipe shared]
+    python src/plots.py --cleaning new_norm          the same figures for the new cleaning, in results/figures/new_norm
+
+With --cleaning new_norm the tables are read from <name>_new_norm.csv, and the prediction and run files of the
+new cleaning are found under either naming the team uses: newprep-<run>... (local runs with PREPROCESSING=newprep)
+or <run>..._new_norm (Kaggle runs).
 
 Reads only the tables and prediction files, so a teammate's results appear as soon as they are pulled.
 A figure whose data is missing is skipped with a message. Colour always follows the model.
@@ -19,7 +24,6 @@ A figure whose data is missing is skipped with a message. Colour always follows 
   word_importance_examples_<trick>.png   word-by-word importance on example tweets, clean vs disguised
 """
 import argparse
-import glob
 import json
 import sys
 from pathlib import Path
@@ -63,9 +67,22 @@ def style(plt) -> None:
     })
 
 
+CLEANING = ""  # "" = the original cleaning; "new_norm" = the new cleaning (set by --cleaning)
+
+
 def read(name: str):
+    if CLEANING:
+        name = name.replace(".csv", f"_{CLEANING}.csv")
     path = TABLES / name
     return pd.read_csv(path) if path.exists() else None
+
+
+def found(folder: Path, stem: str, ext: str) -> list:
+    """Files <stem><ext> in folder, for the chosen cleaning (stem may hold a * pattern)."""
+    if not CLEANING:  # the original cleaning: leave out the new-cleaning files that share the name
+        return sorted(f for f in folder.glob(stem + ext)
+                      if not f.name.startswith("newprep-") and not f.stem.endswith("_new_norm"))
+    return sorted(set(folder.glob(f"newprep-{stem}{ext}")) | set(folder.glob(f"{stem}_{CLEANING}{ext}")))
 
 
 def models_in(values) -> list:
@@ -276,7 +293,7 @@ def plot_tokens(plt, out: Path, recipe: str) -> str:
 
 
 def catch_rates(recipe: str, test: str, model: str, column: str):
-    files = sorted(glob.glob(str(PREDICTIONS / f"{recipe}_osact5_{model}_full_seed*__{test}.csv")))
+    files = found(PREDICTIONS, f"{recipe}_osact5_{model}_full_seed*__{test}", ".csv")
     if not files:
         return None
     tables = [pd.read_csv(f) for f in files]
@@ -433,11 +450,11 @@ def plot_approaches(plt, out: Path, test: str = "osact5") -> str:
 # --- training, cost, explanations -----------------------------------------------------------
 
 def plot_training_curves(plt, out: Path, recipe: str) -> str:
-    files = sorted(RUNS.glob(f"{recipe}_osact5_*_full_seed*.json"))
+    files = found(RUNS, f"{recipe}_osact5_*_full_seed?", ".json")
     if not files:
         return ""
     runs = [json.loads(f.read_text(encoding="utf-8")) for f in files]
-    models = models_in(r["config"]["model"] for r in runs)
+    models = models_in([r["config"]["model"] for r in runs])
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
     for run in runs:
         model = run["config"]["model"]
@@ -617,7 +634,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--output", type=Path, default=Path("results/figures"))
     ap.add_argument("--recipe", default="shared", help="clean-training recipe to plot (shared)")
+    ap.add_argument("--cleaning", default="", choices=["", "new_norm"], help="new_norm = the new cleaning's results")
     args = ap.parse_args(argv)
+    global CLEANING
+    CLEANING = args.cleaning
+    if CLEANING and args.output == Path("results/figures"):
+        args.output = Path("results/figures") / CLEANING
     import matplotlib
 
     matplotlib.use("Agg")

@@ -17,3 +17,15 @@ time,run,recipe,dataset,model,train_size,seed,test_set,macro_f1,offensive_f1,acc
 2026-12-24 01:32,shared_osact5_cnn_bilstm_full_seed2,shared,osact5,cnn_bilstm,full,2,lhsab,0.71,0.6723,0.7149,18886334,14.1
 2026-12-24 01:33,shared_osact5_cnn_bilstm_full_seed3,shared,osact5,cnn_bilstm,full,3,test,0.7957,0.7271,0.8188,18886334,14.0
 2026-12-24 01:33,shared_osact5_cnn_bilstm_full_seed3,shared,osact5,cnn_bilstm,full,3,lhsab,0.6804,0.6446,0.6844,18886334,14.0
+2026-12-24 04:21,disguised_osact5_gru_full_seed1,disguised,osact5,gru,full,1,test,0.7769,0.6929,0.8085,20132478,100.5
+2026-12-24 04:21,disguised_osact5_gru_full_seed1,disguised,osact5,gru,full,1,lhsab,0.7231,0.6741,0.7318,20132478,100.5
+2026-12-24 04:23,disguised_osact5_gru_full_seed2,disguised,osact5,gru,full,2,test,0.7857,0.7182,0.807,20132478,111.9
+2026-12-24 04:23,disguised_osact5_gru_full_seed2,disguised,osact5,gru,full,2,lhsab,0.6676,0.6552,0.6681,20132478,111.9
+2026-12-24 04:26,disguised_osact5_gru_full_seed3,disguised,osact5,gru,full,3,test,0.7772,0.7086,0.7983,20132478,107.3
+2026-12-24 04:26,disguised_osact5_gru_full_seed3,disguised,osact5,gru,full,3,lhsab,0.6686,0.6497,0.6696,20132478,107.3
+2026-12-24 04:29,disguised_osact5_bilstm_full_seed1,disguised,osact5,bilstm,full,1,test,0.7937,0.7152,0.8236,20407934,175.4
+2026-12-24 04:29,disguised_osact5_bilstm_full_seed1,disguised,osact5,bilstm,full,1,lhsab,0.7281,0.6846,0.7351,20407934,175.4
+2026-12-24 04:33,disguised_osact5_bilstm_full_seed2,disguised,osact5,bilstm,full,2,test,0.8041,0.7387,0.8259,20407934,198.1
+2026-12-24 04:33,disguised_osact5_bilstm_full_seed2,disguised,osact5,bilstm,full,2,lhsab,0.6697,0.6641,0.6698,20407934,198.1
+2026-12-24 04:36,disguised_osact5_bilstm_full_seed3,disguised,osact5,bilstm,full,3,test,0.7823,0.7177,0.8014,20407934,156.8
+2026-12-24 04:36,disguised_osact5_bilstm_full_seed3,disguised,osact5,bilstm,full,3,lhsab,0.6699,0.6587,0.6703,20407934,156.8

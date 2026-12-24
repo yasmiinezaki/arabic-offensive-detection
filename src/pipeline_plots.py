@@ -9,7 +9,8 @@
   step4_disguised_words.png    what happens to a disguised word after cleaning: undone, unknown, another known word,
                                or split into pieces; and how many word pieces MARBERT needs for it
 
-Needs data/processed/*.csv (data_prep.py). For the model views it also uses, if present:
+Needs data/processed/*.csv (data_prep.py); with PREPROCESSING=newprep it reads data/processed_newprep, the newprep
+checkpoints and data_stats_newprep.csv, and writes to results/figures/new_norm/pipeline. For the model views it also uses, if present:
   a saved AraVec model (results/checkpoints/shared_osact5_*_full_seed1.pt) for the small models' vocabulary,
   and the MARBERT tokenizer (downloaded from the Hugging Face Hub the first time).
 """
@@ -23,14 +24,24 @@ import numpy as np
 import pandas as pd
 
 from DataHandling.preprocess import (_DIACRITICS, _INVISIBLE, _KEEP, _LATIN_DIGITS, _MENTION, _REPEAT, _SYMBOL,
-                                     _TATWEEL, _URL, normalise)
+                                     _TATWEEL, _URL, digits_to_letters, normalise)
+from DataHandling.DataLoaders import PREPROCESSING, PROCESSED_PATH, recipe_name
 from disguise import TRICKS, disguise
 from explain import marked_disguise
 from plots import COLORS, GRID, MUTED, TEXT, TEXT_2, TRICK_NAMES, arabic, grid_x, grid_y, note, style
 
-PROCESSED = Path("data/processed")
+PROCESSED = Path(PROCESSED_PATH)
+STATS = Path(f"results/tables/data_stats_{PREPROCESSING}.csv" if PREPROCESSING else "results/tables/data_stats.csv")
 TEST_NAMES = {"osact5": "OSACT 2022", "osact4": "OSACT 2020", "lhsab": "L-HSAB"}
 TRICKS_SHOWN = ["lookalike", "swap", "space", "symbol", "digit", "tatweel"]
+
+
+
+def change(before: str, after: str) -> str:
+    """"before -> after" for Arabic in a label. matplotlib (3.11+) lays Arabic out right to left, which would flip
+    the arrow and the order of the two words; each word is wrapped in a direction isolate (U+2066 ... U+2069)."""
+    return f"\u2066{before}\u2069 -> \u2066{after}\u2069"
+
 
 # normalise() as separate steps, in the same order (checked against normalise() in check_steps)
 STEPS = [
@@ -39,8 +50,9 @@ STEPS = [
     ("Mentions -> @USER", lambda t: _MENTION.sub(" @USER ", t)),
     ("Diacritics and tatweel removed", lambda t: _DIACRITICS.sub("", t).replace(_TATWEEL, "")),
     ("Invisible characters removed", lambda t: _INVISIBLE.sub("", t)),
-    ("Alef forms unified (إأآ -> ا)", lambda t: re.sub("[إأآ]", "ا", t)),
-    ("ى -> ي and ة -> ه", lambda t: t.replace("ى", "ي").replace("ة", "ه")),
+    (f"Alef forms unified ({change('إأآ', 'ا')})", lambda t: re.sub("[إأآ]", "ا", t)),
+    (f"Final letters unified ({change('ى', 'ي')}, {change('ة', 'ه')})", lambda t: t.replace("ى", "ي").replace("ة", "ه")),
+    (f"Digits inside words -> letters ({change('وا7د', 'واحد')})", digits_to_letters),
     ("Letters repeated 3+ times -> 2", lambda t: _REPEAT.sub(r"\1\1", t)),
     ("Latin words and digits removed", lambda t: _LATIN_DIGITS.sub(lambda m: m.group() if m.group() in _KEEP else " ", t)),
     ("Hashtags split (# and _ removed)", lambda t: t.replace("_", " ").replace("#", " ")),
@@ -69,7 +81,7 @@ def load(name: str):
 
 def small_vocab():
     """The vocabulary of a saved AraVec model (the same for GRU, BiLSTM and CNN-BiLSTM), or None."""
-    for path in sorted(glob.glob("results/checkpoints/shared_osact5_*_full_seed1.pt")):
+    for path in sorted(glob.glob(f"results/checkpoints/{recipe_name('shared')}_osact5_*_full_seed1.pt")):
         from models.base import BaseModel
 
         model = BaseModel.load(path)
@@ -91,7 +103,7 @@ def marbert_tokenizer():
 # --- step 1: data ----------------------------------------------------------------------------
 
 def plot_data(plt, out: Path) -> str:
-    stats = pd.read_csv("results/tables/data_stats.csv") if Path("results/tables/data_stats.csv").exists() else None
+    stats = pd.read_csv(STATS) if STATS.exists() else None
     if stats is None:
         return ""
     names = [n for n in ["osact5", "osact4", "lhsab"] if n in set(stats["dataset"])]
@@ -200,7 +212,8 @@ def plot_normalisation(plt, out: Path, vocab) -> str:
     right.legend(fontsize=7.5)
     grid_y(right)
     note(fig, "preprocess.normalise, the same for every model. Left: share of all tweets (train + val + test) "
-              "whose text a step changes, ignoring spacing. Right: distinct words in the OSACT 2022 training tweets "
+              "whose text a step changes, ignoring spacing (digits inside words are almost never in real tweets: this step "
+              "is for disguised ones). Right: distinct words in the OSACT 2022 training tweets "
               + ("and share of test words missing from the small models' vocabulary (built from cleaned training "
                  "tweets, so raw words are compared with a cleaned vocabulary)." if vocab is not None else "."), y=0.0)
     fig.tight_layout()
@@ -382,6 +395,8 @@ def main(argv=None) -> int:
     ap.add_argument("--output", type=Path, default=Path("results/figures/pipeline"))
     ap.add_argument("--examples", type=int, default=2)
     args = ap.parse_args(argv)
+    if PREPROCESSING and args.output == Path("results/figures/pipeline"):
+        args.output = Path("results/figures/new_norm/pipeline")
     import matplotlib
 
     matplotlib.use("Agg")

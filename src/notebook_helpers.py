@@ -1,6 +1,8 @@
+import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -8,10 +10,12 @@ import zipfile
 from pathlib import Path
 
 import pandas as pd
+import torch
 import yaml
 from IPython.display import display
 
-from disguise import TRAIN_TRICKS
+from disguise import TRAIN_TRICKS, disguise
+from recognizer import Recognizer, words_of
 from utils import load_config
 
 ON_KAGGLE = os.path.exists("/kaggle")
@@ -39,6 +43,55 @@ def run_script(script, *args):
 # Saved model of one run, e.g. checkpoint("cnn_bilstm", 1) -> results/checkpoints/shared_osact5_cnn_bilstm_full_seed1.pt
 def checkpoint(model, seed, recipe="shared"):
     return f"results/checkpoints/{recipe}_osact5_{model}_full_seed{seed}.pt"
+
+
+# Find the 3 clean models of the first notebook (in results/checkpoints/ or, on Kaggle, in the inputs, zipped or not)
+# and save them as shared_osact5_<model>_full_seed<seed>.pt, the name the other scripts expect.
+# Returns their paths in seed order
+def bring_clean_models(model):
+    # names with or without "shared_" in front
+    needed = []
+    for seed in SEEDS:
+        needed.append(f"osact5_{model}_full_seed{seed}")
+    os.makedirs("results/checkpoints", exist_ok=True)
+    os.makedirs("results/runs", exist_ok=True)
+
+    found = glob.glob("results/checkpoints/*.pt")
+    # on Kaggle the flow-1 models come as an input dataset, zipped or not
+    if ON_KAGGLE:
+        for z in glob.glob("/kaggle/input/**/*.zip", recursive=True):
+            zipfile.ZipFile(z).extractall(f"/kaggle/working/flow1/{Path(z).stem}")
+        found += glob.glob("/kaggle/input/**/*.pt", recursive=True)
+        found += glob.glob("/kaggle/working/flow1/**/*.pt", recursive=True)
+
+    clean = {}
+    for pt in sorted(found):
+        name = Path(pt).stem
+        # not one of the clean runs of this model
+        if name.removeprefix("shared_") not in needed:
+            continue
+        saved = torch.load(pt, weights_only=False, map_location="cpu")
+        # e.g. the prelim runs
+        if saved.cfg.get("recipe", "shared") != "shared":
+            continue
+        saved.cfg["recipe"] = "shared"
+        target = checkpoint(model, saved.cfg["seed"])
+        # copy it only when it is not already at the right place
+        if os.path.abspath(pt) != os.path.abspath(target):
+            torch.save(saved, target)
+        clean[saved.cfg["seed"]] = target
+        # its run file too, if it came with it
+        run_file = f"results/runs/{Path(target).stem}.json"
+        for js in glob.glob(f"{Path(pt).parent.parent}/**/{name}.json", recursive=True):
+            if os.path.abspath(js) != os.path.abspath(run_file):
+                shutil.copy(js, run_file)
+
+    # seed -> path becomes a list of paths in seed order
+    paths = []
+    for seed in sorted(clean):
+        paths.append(clean[seed])
+    print("Clean models:", paths)
+    return paths
 
 
 # Download and clean the datasets (only if they are not there yet; delete data/processed/*.csv to rebuild them)
@@ -143,6 +196,51 @@ def clean_results(model, seeds=SEEDS):
     display(runs.groupby("test_set")[["macro_f1", "offensive_f1", "accuracy"]].agg(["mean", "std"]).round(4))
 
 
+# Share (%) of the words (3+ letters) that the recogniser gives back as the original.
+# seen = the tweets it gets; only_disguised=True counts the disguised words, False the words left clean
+def share_repaired(recognizer, raw, seen, backoff, keep_real, only_disguised):
+    fixed_tweets = recognizer.correct(seen, backoff, keep_real)
+    good = 0
+    total = 0
+    for i in range(len(raw)):
+        original = words_of(raw[i])
+        given = words_of(seen[i])
+        fixed = words_of(fixed_tweets[i])
+        # a trick can change the number of words; such tweets cannot be compared word by word
+        if not len(original) == len(given) == len(fixed):
+            continue
+        for j in range(len(original)):
+            was_disguised = original[j] != given[j]
+            # only the words asked for (disguised or not), of 3+ letters
+            if was_disguised != only_disguised or len(original[j]) < 3:
+                continue
+            total += 1
+            if fixed[j] == original[j]:
+                good += 1
+    return round(100 * good / total, 1)
+
+
+# The recogniser on its own, on the OSACT 2022 test with `share` of the words disguised.
+# One row per repair option: the clean words it breaks and, per trick, the disguised words it repairs.
+# options: {name: (backoff, keep_real)}
+def recogniser_table(path, options, tricks=("lookalike", "symbol", "swap"), share=0.5):
+    recognizer = Recognizer.load(path)
+    raw = pd.read_csv("data/processed/osact5_test.csv")["raw"].fillna("").astype(str).tolist()
+    disguised = {}
+    for trick in tricks:
+        disguised[trick] = disguise(raw, trick, share)[0]
+
+    rows = []
+    for name, (backoff, keep_real) in options.items():
+        # on clean tweets, every word that does not come out the same was broken by the recogniser
+        kept = share_repaired(recognizer, raw, raw, backoff, keep_real, False)
+        row = {"option": name, "clean words broken %": round(100 - kept, 1)}
+        for trick in tricks:
+            row[f"{trick} repaired %"] = share_repaired(recognizer, raw, disguised[trick], backoff, keep_real, True)
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("option")
+
+
 # Vocabulary numbers, confusion matrix and training curve of one clean run
 def show_training(model, seed=1):
     name = Path(checkpoint(model, seed)).stem
@@ -152,6 +250,46 @@ def show_training(model, seed=1):
     print(f"Confusion matrix (OSACT 2022 test, seed {seed}):", details["scores"]["test"]["confusion_matrix"])
     pd.DataFrame(details["epochs"]).plot(x="epoch", y=["train_loss", "dev_macro_f1"], marker="o",
                                          title=f"Training curve (seed {seed})")
+
+
+# The robustness.py rows of these models, with the share of offensive tweets caught and of normal tweets flagged.
+# Both come from the saved predictions: the mean of the 0/1 predictions = share predicted offensive
+def caught_and_alarms(table, folder, label, paths):
+    runs = []
+    for p in paths:
+        runs.append(Path(p).stem)
+    t = pd.read_csv(table)
+    t = t[t["run"].isin(runs)].copy()
+    caught = []
+    alarm = []
+    for r in t.itertuples():
+        predictions = pd.read_csv(f"{folder}/{r.run}__{r.test_set}.csv")
+        # the predictions of this trick and share
+        column = predictions[f"{r.trick}_{float(r.share)}"]
+        caught.append(column[predictions["label"] == 1].mean())
+        alarm.append(column[predictions["label"] == 0].mean())
+    t["caught"] = caught
+    t["false_alarm"] = alarm
+    t["recogniser"] = label
+    return t
+
+
+# The models without and with each recogniser option, mean of the seeds: a table of macro-F1, caught and
+# false alarms, then a bar plot of macro-F1 on the OSACT 2022 test at 50% disguised.
+# variants: {label: (robustness table, its predictions folder)}
+def compare_recogniser(paths, variants, title):
+    parts = []
+    for label, (table, folder) in variants.items():
+        parts.append(caught_and_alarms(table, folder, label, paths))
+    both = pd.concat(parts)
+    columns = ["macro_f1", "caught", "false_alarm"]
+    table = both.groupby(["test_set", "trick", "share", "recogniser"])[columns].mean().round(3)
+    display(table.unstack("recogniser"))
+
+    # share 0 gives the "none" bar, the clean score
+    plot = both[(both["test_set"] == "osact5") & both["share"].isin([0.0, 0.5])]
+    plot.pivot_table(index="trick", columns="recogniser", values="macro_f1").plot.bar(
+        ylabel="macro-F1", ylim=(0.5, 0.85), title=title)
 
 
 # Flow 3: fine-tune the clean models on disguised OSACT 2020, then the control on clean OSACT 2020.

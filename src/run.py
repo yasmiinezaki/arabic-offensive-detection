@@ -32,7 +32,7 @@ import pandas as pd
 import torch
 import yaml
 
-from DataHandling.DataLoaders import load_splits
+from DataHandling.DataLoaders import load_splits, recipe_name
 from DataHandling.fingerprint import check_data
 from DataHandling.preprocess import normalise
 from disguise import TRAIN_SEEDS, TRAIN_SHARES, TRAIN_TRICKS, disguise_for_training
@@ -83,6 +83,7 @@ def main():
     if args.train_disguised:
         cfg.update({"recipe": "disguised", "train_disguised": True,
                     "train_disguise": {"tricks": TRAIN_TRICKS, "shares": TRAIN_SHARES, "seeds": TRAIN_SEEDS}})
+    cfg["recipe"] = recipe_name(cfg["recipe"])
     set_seed(cfg["seed"])
     run_name = f"{cfg['recipe']}_{cfg['dataset']}_{cfg['model']}_{cfg['train_size']}_seed{cfg['seed']}"
     print(f"Run: {run_name}")

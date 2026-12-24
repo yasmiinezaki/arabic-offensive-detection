@@ -1,0 +1,20 @@
+# New preprocessing (PREPROCESSING=newprep): a copy of configs/bilstm.yaml. learning_rate and dropout are re-tuned
+# on the new data with tune.py and written here; the team's configs/bilstm.yaml stays as it is.
+model: bilstm
+
+# Same embedding settings as configs/cnn_bilstm.yaml, so M2 and M3 differ only in the network.
+embedding_path: embeddings/aravec/full_uni_cbow_300_twitter.mdl
+embedding_dim: 300
+freeze_embeddings: false
+min_word_count: 2        # training words seen fewer times get <unk>, unless AraVec knows them
+aravec_top_n: 50000      # also add the 50k most frequent AraVec words (helps low-data and L-HSAB)
+
+hidden_size: 128         # per direction, so the BiLSTM output has 256 features
+num_layers: 1            # fixed by the training recipe
+
+# Chosen on the val set with src/tune.py (results/tables/tuning.csv, seed 1): best of the 4 tries.
+learning_rate: 0.003
+dropout: 0.25             # before the output layer
+tune:
+  learning_rate: [0.001, 0.003]
+  dropout: [0.25, 0.5]

@@ -25,6 +25,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 
+from DataHandling.DataLoaders import PROCESSED_PATH, check_preprocessing
 from DataHandling.embeddings import unk_rate
 from DataHandling.fingerprint import check_disguised
 from DataHandling.preprocess import normalise
@@ -50,9 +51,10 @@ def token_stats(model, texts):
 
 def test_checkpoint(path, dataset, shares, seed, recognizer=None, backoff=None, predictions_dir=PREDICTIONS,
                     skip_check=False, keep_known=False, keep_real=False):
-    df = pd.read_csv(f"data/processed/{dataset}_test.csv")
+    df = pd.read_csv(f"{PROCESSED_PATH}/{dataset}_test.csv")
     raw, labels = df["raw"].fillna("").astype(str).tolist(), df["label"].tolist()
     model = BaseModel.load(path)
+    check_preprocessing(model.cfg, path)
     if torch.cuda.is_available():
         model.to("cuda")
 

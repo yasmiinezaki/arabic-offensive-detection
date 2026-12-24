@@ -25,7 +25,7 @@ from pathlib import Path
 
 import torch
 
-from DataHandling.DataLoaders import load_splits
+from DataHandling.DataLoaders import check_preprocessing, load_splits, recipe_name
 from DataHandling.fingerprint import check_data, check_disguised
 from DataHandling.preprocess import normalise
 from disguise import TRAIN_SEEDS, TRAIN_SHARES, TRAIN_TRICKS, disguise_for_training
@@ -58,13 +58,14 @@ def finetune_splits(disguised):
 def finetune(path, disguised, again):
     model = BaseModel.load(path)
     cfg = model.cfg
-    if str(cfg.get("recipe")).startswith("finetuned"):
+    check_preprocessing(cfg, path)
+    if "finetuned" in str(cfg.get("recipe")):
         print(f"Skipped {path}: it is already fine-tuned")
         return
     if cfg["dataset"] != "osact5" or str(cfg["train_size"]) != "full" or cfg.get("recipe") == "prelim":
         raise SystemExit(f"{path}: use the final clean runs only (osact5, full, shared recipe)")
 
-    recipe = "finetuned" if disguised else "finetunedclean"
+    recipe = recipe_name("finetuned" if disguised else "finetunedclean")
     run_name = f"{recipe}_{cfg['dataset']}_{cfg['model']}_{cfg['train_size']}_seed{cfg['seed']}"
     checkpoint, details_file = RESULTS / "checkpoints" / f"{run_name}.pt", RESULTS / "runs" / f"{run_name}.json"
     if checkpoint.exists() and details_file.exists() and not again:

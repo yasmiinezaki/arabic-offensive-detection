@@ -9,8 +9,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so src/ is on th
 from DataHandling.preprocess import normalise
 from datasets import load_dataset
 
-OUT = Path("data/processed")
-STATS = Path("results/tables/data_stats.csv")
+from DataHandling.DataLoaders import PREPROCESSING, PROCESSED_PATH
+
+OUT = Path(PROCESSED_PATH)
+STATS = Path(f"results/tables/data_stats_{PREPROCESSING}.csv" if PREPROCESSING else "results/tables/data_stats.csv")
 LABEL_COLUMN = "label"
 TWEET_COLUMN = "tweet"
 RAW_COLUMN = "raw"

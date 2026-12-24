@@ -30,8 +30,8 @@ def digits_to_letters(text: str) -> str:
     return _DIGIT_IN_WORD.sub(lambda m: m.group().translate(_DIGIT_LETTERS), text)
 
 
+# Clean one tweet. Emojis and punctuation are kept as separate tokens.
 def normalise(text: str) -> str:
-    """Clean one tweet. Emojis and punctuation are kept as separate tokens."""
     # Remove the OSACT line-break marker
     text = text.replace("<LF>", " ")            # OSACT line-break marker
     # Replace links with URL

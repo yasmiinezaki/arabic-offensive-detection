@@ -1,7 +1,7 @@
-"""The same metrics for every model."""
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 
+# The scores we report for every model (label 1 = offensive)
 def compute(y_true, y_pred) -> dict:
     return {
         "macro_f1": round(f1_score(y_true, y_pred, average="macro"), 4),

@@ -54,8 +54,8 @@ def load_osact4() -> dict:
     return out
 
 
+# Unseen-data test set, so only a test split.
 def load_lhsab() -> dict:
-    """Unseen-data test set, so only a test split."""
     ds = load_dataset("arbml/L_HSAB")
     # the lhsab contains only a train split that we will use it at test set 
     df = ds["train"].to_pandas()
@@ -153,7 +153,10 @@ def main():
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for name in args.datasets:
-        splits = {key: clean(data) for key, data in LOADERS[name]().items()}
+        # clean every split of the dataset
+        splits = {}
+        for key, data in LOADERS[name]().items():
+            splits[key] = clean(data)
         for key, data in split_train(splits).items():  # key is train / val / test
             data[COLUMNS].to_csv(OUT / f"{name}_{key}.csv", index=False)
     drop_seen_test_tweets()

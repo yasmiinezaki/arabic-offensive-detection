@@ -1,8 +1,0 @@
-# Copy to configs/<your_model>.yaml.
-# Anything here overrides configs/base.yaml; add any settings your model reads from self.cfg.
-model: template      # the name used in @register("...")
-
-# examples of overrides:
-# learning_rate: 0.001
-# batch_size: 32
-# max_len: 64

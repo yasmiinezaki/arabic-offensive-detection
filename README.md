@@ -12,7 +12,6 @@ Does MARBERT's accuracy lead over small sequence models (GRU, BiLSTM, CNN-BiLSTM
 arabic-offensive-detection/
 ├── configs/
 │   ├── base.yaml          # settings shared by all models
-│   ├── template.yaml      # copy this for a new model
 │   └── <model>.yaml       # one file per model (you create these)
 ├── data/
 │   ├── raw/               # original files (not committed)
@@ -46,12 +45,13 @@ arabic-offensive-detection/
     │   ├── DataLoaders.py # load train / val / test
     │   └── embeddings.py  # vocabulary + AraVec embedding matrix
     ├── trainer.py         # the shared training loop (early stopping, class weights)
+    ├── utils.py           # config, seed, run names, saving runs
+    ├── notebook_helpers.py # the steps the notebooks share (data, AraVec, tuning, results, zip)
     ├── metrics.py         # macro-F1, offensive F1, accuracy, confusion matrix
     └── models/
         ├── __init__.py    # model registry
         ├── base.py        # BaseModel: the interface every model follows
         ├── aravec_base.py # AraVecModel: shared vocabulary/AraVec code for GRU, BiLSTM, CNN-BiLSTM
-        ├── template.py    # copy this to add a new model
         └── <model>.py     # your models (one file each)
 ```
 
@@ -87,7 +87,7 @@ python src/run.py --config configs/my_model.yaml                   # full data, 
 python src/run.py --config configs/my_model.yaml --seed 2           # other seeds
 python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"  # flows 1-2: clean + disguised tests
 python src/recognizer.py --config configs/recognizer.yaml          # train the word recogniser
-python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --recognizer results/checkpoints/recognizer_osact5_seed1.pt  # same tests, words repaired first (--backoff neutral)
+python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --recognizer results/checkpoints/recognizer_osact5_seed1.pt  # same tests, words repaired first
 python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt"   # flow 3: fine-tune on disguised OSACT 2020
 python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --clean  # flow 3 control
 python src/robustness.py "results/checkpoints/finetuned*_osact5_*_full_seed*.pt"    # flow 3 test

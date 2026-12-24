@@ -70,8 +70,6 @@ Source: `results/tables/tuning.csv` (recipe `shared`), logs `results/logs/shared
 - **Chosen setting: learning rate 0.003, dropout 0.25.** The two dropout values at 0.003 are practically tied (0.06 points apart); the rule (take the top one) decides.
 - As with the BiLSTM, the faster learning rate wins and peaks at epoch 1.
 
-Data check (both models): the files used match the team's fingerprints (`data/fingerprints.json`), the same check every model's runs pass.
-
 ## 4. Final results (recipe `shared`)
 
 ### BiLSTM (M2)

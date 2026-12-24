@@ -72,14 +72,6 @@ It does all of this for you:
 | Remove repeats | Test tweets that also appear in any train or val file are deleted |
 | Save | `data/processed/<name>_{train,val,test}.csv` with `tweet` (clean), `label` and `raw` (original) |
 
-**Check that your tweets are identical to the team's:**
-
-```bash
-python src/DataHandling/fingerprint.py
-```
-
-It compares every tweet, label and position in your files with the team's fingerprints (`data/fingerprints.json`). `tune.py` and `run.py` repeat this check and stop if anything differs. Never run it with `--create`: that replaces the team's fingerprints.
-
 The sizes, for the report (also in `results/tables/data_stats.csv`):
 
 | Dataset | Train | Val | Test |
@@ -105,39 +97,32 @@ The configs are ready. Each model still needs a file in `src/models/` and its na
 `src/models/gru.py`:
 
 ```python
-"""M1: GRU with AraVec embeddings.
-
-tweet -> word ids -> AraVec embeddings -> GRU (left to right) -> max-pool over words -> Linear -> 2 logits
-"""
 from torch import nn
-from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 
 from models import register
-from models.aravec_base import AraVecModel
-
-PAD = 0  # reserved word id for padding
+from models.aravec_base import PAD, AraVecModel, rnn_max_pool
 
 
+# M1: tweet -> word ids -> AraVec embeddings -> GRU (left to right) -> max over words -> Linear -> 2 logits
+# One direction only, the simplest of the recurrent models
 class GRUNet(nn.Module):
     def __init__(self, embeddings, freeze, hidden, dropout):
         super().__init__()
+        # the AraVec vectors; freeze=True keeps them as they are during training
         self.embedding = nn.Embedding.from_pretrained(embeddings, freeze=freeze, padding_idx=PAD)
         self.gru = nn.GRU(embeddings.shape[1], hidden, batch_first=True)
         self.dropout = nn.Dropout(dropout)
         self.out = nn.Linear(hidden, 2)
 
     def forward(self, x):                                   # x: [batch, words]
-        mask = x == PAD
-        packed = pack_padded_sequence(self.embedding(x), (~mask).sum(1).cpu(),
-                                      batch_first=True, enforce_sorted=False)
-        h, _ = pad_packed_sequence(self.gru(packed)[0], batch_first=True, total_length=x.size(1))
-        h = h.masked_fill(mask.unsqueeze(-1), -1e4)         # ignore padding in the max-pool
-        return self.out(self.dropout(h.max(dim=1).values))  # [batch, 2]
+        pooled = rnn_max_pool(self.gru, self.embedding(x), x == PAD)
+        return self.out(self.dropout(pooled))               # [batch, 2]
 
 
 @register("gru")
 class GRU(AraVecModel):
 
+    # The network with the sizes of the config
     def make_net(self, embeddings):
         c = self.cfg
         return GRUNet(embeddings, c["freeze_embeddings"], c["hidden_size"], c["dropout"])
@@ -213,7 +198,6 @@ python src/run.py --config configs/marbert.yaml --seed 3
 
 - Keep every `.pt` file. The disguised test in step 6 needs them.
 - Run each line once. A second run adds duplicate rows to `runs.csv`.
-- Do not use `--dataset osact4`. It is not part of the new question.
 - Do not choose settings by looking at the test scores. Settings are chosen in step 5a only.
 
 **You get:** rows in `results/tables/runs.csv`, one JSON per run in `results/runs/`, and the saved model in `results/checkpoints/`.
@@ -235,7 +219,7 @@ python src/robustness.py "results/checkpoints/shared_osact5_gru_full_seed*.pt"
 ```
 
 - Each model is tested on OSACT 2020 (main), OSACT 2022 and L-HSAB: clean (flow 1), then 6 tricks x 2 amounts, 20% and 50% of the words (flow 2).
-- Do not change `--seed` or `--shares`. Everyone needs identical disguised tweets; the script checks them against `data/disguised_fingerprints.json` and stops if they differ.
+- Do not change `--seed` or `--shares`. Everyone needs identical disguised tweets.
 
 **Check:**
 - The OSACT 2022 `clean` score is the same as in `runs.csv` (tiny differences between GPU and CPU are fine).
@@ -355,5 +339,4 @@ Never cut GRU, MARBERT or one of the other two models: the course option needs 4
 | MARBERT error that asks for `torch` 2.6 or newer | `pip install -U torch`, then restart the notebook |
 | `No checkpoints found` | Check the name in `results/checkpoints/`, and keep the quotes around the path |
 | `No predictions for ...` | Run step 6 for that model first, or pull the teammate's files |
-| `STOP: the disguised tweets ... differ` | Pull the latest code (`src/disguise.py`, `src/DataHandling/preprocess.py`, `data/disguised_fingerprints.json`) |
 | `recovery.py` says a model is not ready | Run step 7 for it: both fine-tunes and `robustness.py` on the `finetuned*` models |

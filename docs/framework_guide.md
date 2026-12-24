@@ -35,7 +35,7 @@ flowchart LR
 
 What happens when you run `python src/run.py --config configs/my_model.yaml`:
 
-1. **Config:** `run.py` reads `base.yaml`, then `my_model.yaml` on top (model settings win), then any command-line options (`--seed`, `--dataset`).
+1. **Config:** `run.py` reads `base.yaml`, then `my_model.yaml` on top (model settings win), then the command-line `--seed`.
 2. **Data:** `load_splits()` in `DataHandling/DataLoaders.py` reads `data/processed/osact5_train.csv`, `_val.csv` and `_test.csv`.
    - The **val set** (the whole val file) is used for early stopping.
    - It also reads `<name>_test.csv` for every `extra_test` dataset (L-HSAB).
@@ -59,10 +59,8 @@ What happens when you run `python src/run.py --config configs/my_model.yaml`:
 | `src/models/base.py` | `BaseModel`, the interface all models follow | No |
 | `src/models/aravec_base.py` | `AraVecModel`: vocabulary, AraVec, encoding and OOV numbers for the word-level models | No |
 | `src/models/__init__.py` | Registry: list of all models | Add one import per new model |
-| `src/models/template.py` | Empty starting point for a new model | Copy it |
 | `src/models/<model>.py` | Your models, one file each | Yes |
 | `configs/base.yaml` | Shared settings (batch size, epochs, patience, ...) | Team decision only |
-| `configs/template.yaml` | Empty starting config | Copy it |
 | `configs/<model>.yaml` | One model's settings | Yes |
 
 ## 4. The model interface
@@ -116,10 +114,10 @@ Anything you store on `self` in `build()` (vocabulary, tokenizer, embeddings) is
 
 ## 5. Adding a new model (4 steps)
 
-1. Copy `src/models/template.py` to `src/models/my_model.py` and change `@register("my_model")` (for an AraVec model, copy `cnn_bilstm.py` instead and change the network).
+1. Copy `src/models/cnn_bilstm.py` (an AraVec model) or `src/models/marbert.py` (a model with its own tokenizer) to `src/models/my_model.py`, change `@register("my_model")` and the network.
 2. Add it to the import line at the bottom of `src/models/__init__.py`:
    `from models import my_model`
-3. Copy `configs/template.yaml` to `configs/my_model.yaml` and set:
+3. Copy `configs/cnn_bilstm.yaml` (or `configs/marbert.yaml`) to `configs/my_model.yaml` and set:
    ```yaml
    model: my_model
    hidden_size: 128   # any settings your model reads from self.cfg["hidden_size"]
@@ -167,9 +165,6 @@ python src/run.py --config configs/my_model.yaml
 
 # another seed
 python src/run.py --config configs/my_model.yaml --seed 2
-
-# other training dataset
-python src/run.py --config configs/my_model.yaml --dataset osact4
 
 # timing: all saved full-data models, on ONE machine, one CPU thread
 python src/benchmark.py results/checkpoints/shared_osact5_*_full_seed1.pt

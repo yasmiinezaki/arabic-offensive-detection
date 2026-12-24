@@ -87,7 +87,7 @@ python src/run.py --config configs/my_model.yaml                   # full data, 
 python src/run.py --config configs/my_model.yaml --seed 2           # other seeds
 python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt"  # flows 1-2: clean + disguised tests
 python src/recognizer.py --config configs/recognizer.yaml          # train the word recogniser
-python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --recognizer results/checkpoints/recognizer_osact5_seed1.pt  # same tests, words repaired first
+python src/robustness.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --recognizer results/checkpoints/recognizer_osact5_seed1.pt  # same tests, words repaired first (also --backoff dictionary, --keep-real)
 python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt"   # flow 3: fine-tune on disguised OSACT 2020
 python src/finetune.py "results/checkpoints/shared_osact5_*_full_seed*.pt" --clean  # flow 3 control
 python src/robustness.py "results/checkpoints/finetuned*_osact5_*_full_seed*.pt"    # flow 3 test

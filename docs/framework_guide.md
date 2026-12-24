@@ -133,7 +133,7 @@ Anything you store on `self` in `build()` (vocabulary, tokenizer, embeddings) is
 | `train_size` | `full` | Always `full` (low-data runs were removed); kept because it is part of every run name |
 | `seed` | `1` | Random seed (use 1, 2, 3) |
 | `batch_size` | `64` | Tweets per training step |
-| `epochs` | `20` | Maximum epochs. Early stopping usually ends RNN runs much sooner |
+| `epochs` | `20` | Maximum epochs. Early stopping usually ends RNN runs much sooner. `null` = no fixed number: training ends through `patience` only, `max_epochs` is the safety limit and the warm-up lasts `warmup_epochs` epochs (used by MARBERT) |
 | `learning_rate` | `0.001` | AdamW learning rate |
 | `weight_decay` | `0.0` | AdamW weight decay |
 | `warmup_ratio` | `0.0` | Learning-rate warm-up (e.g. `0.1` for BERT models). Warm-up and decay are spread over `epochs`, so with warm-up also set your own `epochs` (e.g. `5`) |

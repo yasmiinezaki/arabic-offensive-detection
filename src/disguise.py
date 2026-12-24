@@ -13,9 +13,9 @@ import re
 
 # Arabic words of 3+ letters
 _WORD = re.compile(r"[\u0621-\u063A\u0641-\u064A]{3,}")
-# Links and mentions stay as they are
+# Links and mentions stay as they are (recognizer.py uses it too)
 SKIP = re.compile(r"(https?://\S+|www\.\S+|@\w+)")
-# Diacritics and tatweel (normalise() removes them too); recognizer.py uses SKIP and MARKS too
+# Diacritics and tatweel (normalise() removes them too)
 MARKS = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670\u0640]")
 
 LOOKALIKE = {"ب": "ت", "ت": "ث", "ث": "ت", "ج": "ح", "ح": "خ", "خ": "ح", "د": "ذ", "ذ": "د", "ر": "ز",

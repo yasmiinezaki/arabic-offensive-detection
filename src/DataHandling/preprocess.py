@@ -30,14 +30,9 @@ def digits_to_letters(text: str) -> str:
     return _DIGIT_IN_WORD.sub(lambda m: m.group().translate(_DIGIT_LETTERS), text)
 
 
-# Clean one tweet. Emojis and punctuation are kept as separate tokens.
-def normalise(text: str) -> str:
-    # Remove the OSACT line-break marker
-    text = text.replace("<LF>", " ")            # OSACT line-break marker
-    # Replace links with URL
-    text = _URL.sub(" URL ", text)
-    # Replace user names with @USER
-    text = _MENTION.sub(" @USER ", text)
+# The safe part of normalise(): words stay whole and disguises stay visible (dots and spaces are kept).
+# Used by the word recogniser, which must read a word before normalise() splits it at its dots.
+def light_normalise(text: str) -> str:
     # Remove diacritics and the stretching line
     text = _DIACRITICS.sub("", text).replace(_TATWEEL, "")
     # Remove invisible characters
@@ -49,7 +44,19 @@ def normalise(text: str) -> str:
     # Digits inside words back to letters (before the other digits are removed)
     text = digits_to_letters(text)
     # Cut long repeats down to 2, e.g. ههههه -> هه, !!!!! -> !!
-    text = _REPEAT.sub(r"\1\1", text)
+    return _REPEAT.sub(r"\1\1", text)
+
+
+# Clean one tweet. Emojis and punctuation are kept as separate tokens.
+def normalise(text: str) -> str:
+    # Remove the OSACT line-break marker
+    text = text.replace("<LF>", " ")            # OSACT line-break marker
+    # Replace links with URL
+    text = _URL.sub(" URL ", text)
+    # Replace user names with @USER
+    text = _MENTION.sub(" @USER ", text)
+    # Diacritics, invisible characters, letter forms, digits inside words, long repeats
+    text = light_normalise(text)
     # Remove English words and numbers, keep @USER and URL
     text = _LATIN_DIGITS.sub(lambda m: m.group() if m.group() in _KEEP else " ", text)
     # Open up hashtags: #بايع_الكليجا -> بايع الكليجا

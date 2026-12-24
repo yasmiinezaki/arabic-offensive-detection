@@ -43,8 +43,8 @@ def finetune_splits(disguised):
 # Flow 3: continue training one clean model on OSACT 2020 with its own settings (configs/).
 # The best epoch is picked on the val tweets; the test tweets are never used. The AraVec models keep their
 # vocabulary, so a disguised word they do not know stays <unk>. The clean model file is not changed.
-# A run that is already finished is skipped (delete its .pt file to run it again).
-def finetune(path, disguised):
+# A run that is already finished is skipped unless again=True.
+def finetune(path, disguised, again):
     model = BaseModel.load(path)
     cfg = model.cfg
     # never fine-tune a model that is already a fine-tuned one
@@ -59,8 +59,8 @@ def finetune(path, disguised):
     # the run is done when both its model and its json are saved
     model_saved = (RESULTS / "checkpoints" / f"{run_name}.pt").exists()
     json_saved = (RESULTS / "runs" / f"{run_name}.json").exists()
-    if model_saved and json_saved:
-        print(f"Skipped {run_name}: already done (delete its .pt file to run it again)")
+    if model_saved and json_saved and not again:
+        print(f"Skipped {run_name}: already done (--again repeats it)")
         return
 
     kind = "clean"
@@ -98,6 +98,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("checkpoints", nargs="+")
     parser.add_argument("--clean", action="store_true", help="the control: fine-tune on clean tweets")
+    parser.add_argument("--again", action="store_true", help="repeat runs that are already finished")
     args = parser.parse_args()
 
     paths = find_files(args.checkpoints)
@@ -105,7 +106,7 @@ def main():
     if not paths:
         raise SystemExit(f"No checkpoints found for {args.checkpoints}: finish the clean runs first")
     for path in paths:
-        finetune(path, not args.clean)
+        finetune(path, not args.clean, args.again)
 
 
 if __name__ == "__main__":

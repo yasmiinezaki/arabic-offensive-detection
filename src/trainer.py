@@ -51,6 +51,17 @@ def predict(net, encode, texts, batch_size=64, device="cpu"):
     return predictions
 
 
+# Raw scores [tweets, 2] instead of 0/1 (a teacher's answers for teacher-student training)
+@torch.no_grad()
+def predict_logits(net, encode, texts, batch_size=64, device="cpu"):
+    net.eval()
+    scores = []
+    for rows in _batches(len(texts), batch_size, False, None):
+        logits = _logits(net(**_encode_rows(encode, texts, rows, device)))
+        scores.append(logits.float().cpu())
+    return torch.cat(scores)
+
+
 # Weight of each class = tweets / (2 * tweets of that class), so the rare offensive class counts more in the loss
 def _class_weights(labels):
     # number of tweets of class 0 and of class 1 (np.maximum avoids a division by 0)
@@ -59,7 +70,8 @@ def _class_weights(labels):
 
 
 # Learning-rate factor at a step: constant without warm-up,
-# otherwise it rises linearly during the warm-up and then falls linearly to 0 at the last step
+# otherwise it rises linearly during the warm-up and then falls linearly to 0 at the last step.
+# steps=None (no fixed number of epochs): there is no last step, so after the warm-up it stays constant
 def _lr_factor(step, warmup, steps):
     # no warm-up: the learning rate stays the same
     if warmup == 0:
@@ -67,13 +79,25 @@ def _lr_factor(step, warmup, steps):
     # during the warm-up it goes up from almost 0 to the full rate
     if step < warmup:
         return (step + 1) / warmup
+    if steps is None:
+        return 1.0
     return max(0.0, (steps - step) / (steps - warmup))
+
+
+# Teacher-student loss (Hinton et al., 2015): how far the student's scores are from the teacher's,
+# both softened by the temperature T
+def _distill_loss(logits, teacher, T):
+    student = nn.functional.log_softmax(logits / T, dim=-1)
+    target = nn.functional.softmax(teacher / T, dim=-1)
+    return nn.functional.kl_div(student, target, reduction="batchmean") * T * T
 
 
 # The training loop shared by every model. The model gives the network (net) and encode(texts) -> dict of tensors.
 # After every epoch the val (dev) macro-F1 is measured; training stops after `patience` epochs without a better one,
 # and the weights of the best epoch are put back. Returns one log entry per epoch.
-def train(net, encode, train_texts, train_labels, dev_texts, dev_labels, cfg, device="cpu"):
+# teacher_logits: optional [train tweets, 2] scores of a teacher model (see predict_logits). With it the loss is
+# distill_alpha * (loss vs the true label) + (1 - distill_alpha) * (distance to the teacher's scores)
+def train(net, encode, train_texts, train_labels, dev_texts, dev_labels, cfg, device="cpu", teacher_logits=None):
     rng = np.random.default_rng(cfg["seed"])
     labels = np.asarray(train_labels)
     net.to(device)
@@ -85,23 +109,38 @@ def train(net, encode, train_texts, train_labels, dev_texts, dev_labels, cfg, de
     loss_fn = nn.CrossEntropyLoss(weight=weight)
 
     optimizer = torch.optim.AdamW(net.parameters(), lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"])
-    # total number of optimizer steps = epochs * batches per epoch
-    steps = cfg["epochs"] * int(np.ceil(len(labels) / cfg["batch_size"]))
-    warmup = int(cfg["warmup_ratio"] * steps)
+    steps_per_epoch = int(np.ceil(len(labels) / cfg["batch_size"]))
+    # epochs: null = no fixed number of epochs, training ends through `patience` only
+    # (max_epochs is a safety limit); the warm-up then lasts `warmup_epochs` epochs
+    if cfg["epochs"] is None:
+        max_epochs = cfg["max_epochs"]
+        steps = None
+        warmup = int(cfg.get("warmup_epochs", 0) * steps_per_epoch)
+    else:
+        max_epochs = cfg["epochs"]
+        # total number of optimizer steps = epochs * batches per epoch
+        steps = cfg["epochs"] * steps_per_epoch
+        warmup = int(cfg["warmup_ratio"] * steps)
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: _lr_factor(step, warmup, steps))
 
     best_f1 = -1.0
     best_state = None
     bad_epochs = 0
     log = []
-    for epoch in range(1, cfg["epochs"] + 1):
+    for epoch in range(1, max_epochs + 1):
         net.train()
         total_loss = 0.0
         # one pass over the training tweets in a new random order
         for rows in _batches(len(labels), cfg["batch_size"], True, rng):
             batch = _encode_rows(encode, train_texts, rows, device)
             y = torch.tensor(labels[rows], device=device)
-            loss = loss_fn(_logits(net(**batch)), y)
+            logits = _logits(net(**batch))
+            loss = loss_fn(logits, y)
+            # teacher-student: also move towards the teacher's scores of these tweets
+            if teacher_logits is not None:
+                teacher = teacher_logits[torch.as_tensor(rows)].to(device)
+                match = _distill_loss(logits, teacher, cfg["distill_temperature"])
+                loss = cfg["distill_alpha"] * loss + (1 - cfg["distill_alpha"]) * match
             optimizer.zero_grad()
             loss.backward()
             # cut very large gradients, so one bad batch cannot ruin the weights

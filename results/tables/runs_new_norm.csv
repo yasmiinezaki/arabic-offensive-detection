@@ -1,0 +1,7 @@
+time,run,recipe,dataset,model,train_size,seed,test_set,macro_f1,offensive_f1,accuracy,parameters,train_seconds
+2026-12-24 01:31,shared_osact5_cnn_bilstm_full_seed1,shared,osact5,cnn_bilstm,full,1,test,0.7984,0.733,0.8196,18886334,11.4
+2026-12-24 01:31,shared_osact5_cnn_bilstm_full_seed1,shared,osact5,cnn_bilstm,full,1,lhsab,0.6621,0.6364,0.6641,18886334,11.4
+2026-12-24 01:32,shared_osact5_cnn_bilstm_full_seed2,shared,osact5,cnn_bilstm,full,2,test,0.7861,0.7088,0.8141,18886334,14.1
+2026-12-24 01:32,shared_osact5_cnn_bilstm_full_seed2,shared,osact5,cnn_bilstm,full,2,lhsab,0.71,0.6723,0.7149,18886334,14.1
+2026-12-24 01:33,shared_osact5_cnn_bilstm_full_seed3,shared,osact5,cnn_bilstm,full,3,test,0.7957,0.7271,0.8188,18886334,14.0
+2026-12-24 01:33,shared_osact5_cnn_bilstm_full_seed3,shared,osact5,cnn_bilstm,full,3,lhsab,0.6804,0.6446,0.6844,18886334,14.0

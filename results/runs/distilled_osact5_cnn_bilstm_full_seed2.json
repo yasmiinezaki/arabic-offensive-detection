@@ -1,0 +1,105 @@
+{
+  "run": "distilled_osact5_cnn_bilstm_full_seed2",
+  "started_from": "shared_osact5_cnn_bilstm_full_seed2",
+  "config": {
+    "recipe": "distilled",
+    "dataset": "osact5",
+    "extra_test": [
+      "lhsab"
+    ],
+    "train_size": "full",
+    "seed": 2,
+    "batch_size": 64,
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "warmup_ratio": 0.0,
+    "patience": 3,
+    "class_weights": true,
+    "max_len": 64,
+    "model": "cnn_bilstm",
+    "embedding_path": "embeddings/aravec/full_uni_cbow_300_twitter.mdl",
+    "embedding_dim": 300,
+    "freeze_embeddings": false,
+    "min_word_count": 2,
+    "aravec_top_n": 50000,
+    "cnn_filters": 300,
+    "cnn_kernel_size": 3,
+    "hidden_size": 128,
+    "dropout": 0.5,
+    "tune": {
+      "learning_rate": [
+        0.001,
+        0.003
+      ],
+      "dropout": [
+        0.25,
+        0.5
+      ]
+    },
+    "teacher": "shared_osact5_marbert_full_seed1",
+    "distill_alpha": 0.5,
+    "distill_temperature": 2.0,
+    "finetune_dataset": "osact4",
+    "finetune_disguised": true
+  },
+  "disguise": {
+    "tricks": [
+      "lookalike",
+      "symbol",
+      "space"
+    ],
+    "shares": [
+      0.2,
+      0.5
+    ],
+    "seeds": {
+      "train": 101,
+      "val": 102
+    }
+  },
+  "sizes": {
+    "train": 5452,
+    "val": 1363
+  },
+  "train_seconds": 16.8,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3488,
+      "dev_macro_f1": 0.8369
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2521,
+      "dev_macro_f1": 0.7882
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2149,
+      "dev_macro_f1": 0.7986
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1715,
+      "dev_macro_f1": 0.8454
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1379,
+      "dev_macro_f1": 0.8296
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.1208,
+      "dev_macro_f1": 0.8351
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.1123,
+      "dev_macro_f1": 0.8209
+    }
+  ],
+  "val_macro_f1_before": 0.5933,
+  "val_macro_f1_after": 0.8454
+}

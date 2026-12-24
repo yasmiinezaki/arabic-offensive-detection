@@ -1,0 +1,13 @@
+Run: newprep-disguised_osact5_bilstm_full_seed2
+  data check: identical to the team's tweets (osact5_train, osact5_val, osact5_test, lhsab_test)
+  train: 7100 clean + 7100 disguised tweets (79% of the copies differ)
+  val: 1775 clean + 1775 disguised tweets (80% of the copies differ)
+  sizes: train=14200, val=3550, test=1264, lhsab=5742
+  vocab 66557 words, 2.4% not in AraVec
+  epoch 1: loss 0.4441  dev macro-F1 0.7854
+  epoch 2: loss 0.153  dev macro-F1 0.7646
+  epoch 3: loss 0.0286  dev macro-F1 0.7627
+  epoch 4: loss 0.0095  dev macro-F1 0.7575
+  early stopping
+  test: macro-F1 0.8041  offensive-F1 0.7387
+  lhsab: macro-F1 0.6697  offensive-F1 0.6641

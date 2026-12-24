@@ -15,9 +15,14 @@ from pathlib import Path
 
 import pandas as pd
 
-PROCESSED = Path("data/processed")
-REFERENCE = Path("data/fingerprints.json")
-DISGUISED = Path("data/disguised_fingerprints.json")
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # so src/ is on the path when run as a script
+from DataHandling.DataLoaders import PREPROCESSING, PROCESSED_PATH
+
+PROCESSED = Path(PROCESSED_PATH)
+REFERENCE = Path(f"data/fingerprints_{PREPROCESSING}.json" if PREPROCESSING else "data/fingerprints.json")
+DISGUISED = Path(f"data/disguised_fingerprints_{PREPROCESSING}.json" if PREPROCESSING
+                 else "data/disguised_fingerprints.json")
 
 
 def fingerprint(path) -> dict:
@@ -40,7 +45,7 @@ def check_data(dataset: str, extra_test=()) -> dict:
     wrong = [name for name in names if mine[name] != team.get(name)]
     if wrong:
         raise SystemExit("STOP: these files differ from the team's data: " + ", ".join(wrong) + "\n"
-                         "Delete data/processed/*.csv, pull the latest code and run data_prep.py again. "
+                         f"Delete {PROCESSED}/*.csv, pull the latest code and run data_prep.py again. "
                          "If it still differs, tell the team before training.")
     print("  data check: identical to the team's tweets (" + ", ".join(names) + ")")
     return {name: f["sha256"] for name, f in mine.items()}

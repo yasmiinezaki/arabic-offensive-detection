@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 import models
-from DataHandling.DataLoaders import load_splits
+from DataHandling.DataLoaders import load_splits, recipe_name
 from DataHandling.fingerprint import check_data
 from run import load_config, set_seed
 
@@ -28,6 +28,7 @@ def main():
     args = ap.parse_args()
 
     cfg = load_config(args.config, {"seed": args.seed})
+    cfg["recipe"] = recipe_name(cfg["recipe"])
     grid = cfg.get("tune")
     if not grid:
         raise SystemExit(f"{args.config} has no `tune:` section")

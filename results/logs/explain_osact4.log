@@ -1,0 +1,37 @@
+finetuned_osact5_bilstm_full_seed1 on osact4: 178 offensive test tweets
+  lookalike: P(offensive) 0.7704 -> 0.7075; key word changed in 90 tweets, importance 0.1871 -> 0.0416, kept in 0.1786
+  symbol: P(offensive) 0.7704 -> 0.6598; key word changed in 86 tweets, importance 0.2158 -> 0.0537, kept in 0.2037
+  space: P(offensive) 0.7704 -> 0.6598; key word changed in 81 tweets, importance 0.1907 -> 0.0252, kept in 0.1224
+  digit: P(offensive) 0.7704 -> 0.6754; key word changed in 61 tweets, importance 0.2552 -> -0.0085, kept in 0.0244
+  swap: P(offensive) 0.7704 -> 0.6945; key word changed in 90 tweets, importance 0.2037 -> 0.0403, kept in 0.1923
+finetuned_osact5_gru_full_seed1 on osact4: 178 offensive test tweets
+  lookalike: P(offensive) 0.8116 -> 0.7438; key word changed in 82 tweets, importance 0.1933 -> 0.0258, kept in 0.1
+  symbol: P(offensive) 0.8116 -> 0.6726; key word changed in 80 tweets, importance 0.2255 -> 0.0501, kept in 0.1455
+  space: P(offensive) 0.8116 -> 0.6827; key word changed in 74 tweets, importance 0.2131 -> 0.0358, kept in 0.0816
+  digit: P(offensive) 0.8116 -> 0.7162; key word changed in 55 tweets, importance 0.2598 -> -0.0134, kept in 0.0
+  swap: P(offensive) 0.8116 -> 0.7301; key word changed in 80 tweets, importance 0.2232 -> 0.0286, kept in 0.0566
+finetunedclean_osact5_bilstm_full_seed1 on osact4: 178 offensive test tweets
+  lookalike: P(offensive) 0.7171 -> 0.5644; key word changed in 81 tweets, importance 0.2296 -> 0.0182, kept in 0.098
+  symbol: P(offensive) 0.7171 -> 0.5055; key word changed in 79 tweets, importance 0.2556 -> 0.0449, kept in 0.1224
+  space: P(offensive) 0.7171 -> 0.4865; key word changed in 83 tweets, importance 0.2121 -> 0.0103, kept in 0.0816
+  digit: P(offensive) 0.7171 -> 0.5655; key word changed in 58 tweets, importance 0.2837 -> -0.0209, kept in 0.0263
+  swap: P(offensive) 0.7171 -> 0.5399; key word changed in 87 tweets, importance 0.2251 -> 0.0194, kept in 0.0784
+finetunedclean_osact5_gru_full_seed1 on osact4: 178 offensive test tweets
+  lookalike: P(offensive) 0.7213 -> 0.6444; key word changed in 89 tweets, importance 0.2068 -> 0.0325, kept in 0.1273
+  symbol: P(offensive) 0.7213 -> 0.5063; key word changed in 80 tweets, importance 0.2398 -> 0.0427, kept in 0.1154
+  space: P(offensive) 0.7213 -> 0.5069; key word changed in 82 tweets, importance 0.2083 -> 0.0033, kept in 0.0926
+  digit: P(offensive) 0.7213 -> 0.5841; key word changed in 53 tweets, importance 0.3038 -> -0.0218, kept in 0.027
+  swap: P(offensive) 0.7213 -> 0.6368; key word changed in 94 tweets, importance 0.2167 -> 0.0414, kept in 0.1897
+shared_osact5_bilstm_full_seed1 on osact4: 178 offensive test tweets
+  lookalike: P(offensive) 0.8182 -> 0.7765; key word changed in 80 tweets, importance 0.1384 -> 0.0197, kept in 0.0545
+  symbol: P(offensive) 0.8182 -> 0.7178; key word changed in 84 tweets, importance 0.1393 -> 0.0427, kept in 0.2632
+  space: P(offensive) 0.8182 -> 0.741; key word changed in 88 tweets, importance 0.1277 -> 0.0226, kept in 0.1607
+  digit: P(offensive) 0.8182 -> 0.7664; key word changed in 57 tweets, importance 0.1469 -> 0.009, kept in 0.1143
+  swap: P(offensive) 0.8182 -> 0.7597; key word changed in 90 tweets, importance 0.1468 -> 0.0249, kept in 0.1525
+shared_osact5_gru_full_seed1 on osact4: 178 offensive test tweets
+  lookalike: P(offensive) 0.8545 -> 0.7983; key word changed in 76 tweets, importance 0.1444 -> 0.0218, kept in 0.1163
+  symbol: P(offensive) 0.8545 -> 0.7466; key word changed in 87 tweets, importance 0.1518 -> 0.0444, kept in 0.1538
+  space: P(offensive) 0.8545 -> 0.7626; key word changed in 78 tweets, importance 0.1431 -> 0.0245, kept in 0.1064
+  digit: P(offensive) 0.8545 -> 0.7981; key word changed in 55 tweets, importance 0.1588 -> 0.0086, kept in 0.0303
+  swap: P(offensive) 0.8545 -> 0.7799; key word changed in 83 tweets, importance 0.1622 -> 0.0222, kept in 0.08
+-> results\tables\word_importance.csv, results\tables\word_importance_examples.csv

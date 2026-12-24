@@ -2612,3 +2612,12 @@ newprep-disguised_osact5_gru_full_seed3,newprep-disguised,gru,3,lhsab,space,0.2,
 newprep-disguised_osact5_gru_full_seed3,newprep-disguised,gru,3,lhsab,space,0.5,0.6321,0.5939,0.636,0.0365,0.504,0.967,0.134,
 newprep-disguised_osact5_gru_full_seed3,newprep-disguised,gru,3,lhsab,tatweel,0.2,0.6686,0.6497,0.6696,0.0,0.202,0.0,0.1809,
 newprep-disguised_osact5_gru_full_seed3,newprep-disguised,gru,3,lhsab,tatweel,0.5,0.6686,0.6497,0.6696,0.0,0.5,0.0,0.1809,
+shared_osact5_marbertv2_full_seed1,shared,marbertv2,1,osact4,clean,0.0,0.8745,0.801,0.9175,0.0,0.0,0.0,,24.74
+shared_osact5_marbertv2_full_seed1,shared,marbertv2,1,osact5,clean,0.0,0.856,0.8015,0.8766,0.0,0.0,0.0,,17.85
+shared_osact5_marbertv2_full_seed1,shared,marbertv2,1,lhsab,clean,0.0,0.7928,0.7687,0.7955,0.0,0.0,0.0,,14.36
+shared_osact5_marbertv2_full_seed2,shared,marbertv2,2,osact4,clean,0.0,0.829,0.7382,0.8773,0.0,0.0,0.0,,24.74
+shared_osact5_marbertv2_full_seed2,shared,marbertv2,2,osact5,clean,0.0,0.8382,0.7896,0.8528,0.0,0.0,0.0,,17.85
+shared_osact5_marbertv2_full_seed2,shared,marbertv2,2,lhsab,clean,0.0,0.7605,0.7454,0.7614,0.0,0.0,0.0,,14.36
+shared_osact5_marbertv2_full_seed3,shared,marbertv2,3,osact4,clean,0.0,0.8607,0.7826,0.9044,0.0,0.0,0.0,,24.74
+shared_osact5_marbertv2_full_seed3,shared,marbertv2,3,osact5,clean,0.0,0.8505,0.8019,0.8663,0.0,0.0,0.0,,17.85
+shared_osact5_marbertv2_full_seed3,shared,marbertv2,3,lhsab,clean,0.0,0.7493,0.737,0.7499,0.0,0.0,0.0,,14.36

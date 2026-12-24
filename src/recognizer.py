@@ -6,7 +6,7 @@ Each word is described by its first letter, its last letter and the counts of th
 read by a BiLSTM over the whole tweet, which predicts the intended word. When it predicts <unk>, the backoff decides:
   pass      keep the word as it is
   neutral   replace it with a common word (NEUTRAL)
-Before that, digits and dots inside words are undone by the same rules as in normalise().
+Before that, digits inside words are undone by the same rule as in normalise(); dots inside words are left to the model.
 
 Trained on the clean OSACT 2022 training tweets, disguising words with TRAIN_TRICKS only, so digit and swap stay
 unseen. `space` is left out: it turns one word into two, which a word-by-word recogniser cannot join again.
@@ -27,7 +27,7 @@ from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence, pad_se
 
 from DataHandling.DataLoaders import load_splits
 from DataHandling.fingerprint import check_data
-from DataHandling.preprocess import digits_to_letters, join_dotted
+from DataHandling.preprocess import digits_to_letters
 from disguise import TRAIN_SEEDS, TRAIN_TRICKS, TRICKS
 from run import RESULTS, load_config, set_seed
 
@@ -55,7 +55,7 @@ def split_words(tweet):
         if _SKIP.fullmatch(chunk):
             parts.append(chunk)
             continue
-        chunk = join_dotted(digits_to_letters(chunk))  # the same rules as normalise()
+        chunk = digits_to_letters(chunk)  # the same rule as normalise(); dots inside words are left to the model
         end = 0
         for match in _TOKEN.finditer(chunk):
             word = match.group().strip(".")
@@ -177,7 +177,8 @@ class Recognizer:
         return log
 
     # Repair every word of every RAW tweet (call this before normalise()).
-    def correct(self, tweets, backoff="pass"):
+    # keep_known: leave words that are already in the vocabulary as they are, and repair only the unknown ones.
+    def correct(self, tweets, backoff="pass", keep_known=False):
         if backoff not in BACKOFFS:
             raise ValueError(f"Unknown backoff '{backoff}'. Available: {BACKOFFS}")
         self.net.eval()
@@ -192,6 +193,8 @@ class Recognizer:
                 for (parts, places), ids in zip(batch, predicted):
                     for place, word_id in zip(places, ids):
                         if len(parts[place]) < 3:  # short words are never disguised
+                            continue
+                        if keep_known and parts[place] in self.ids:  # already a real word: trust it
                             continue
                         if word_id != UNK_ID:
                             parts[place] = self.words[word_id]

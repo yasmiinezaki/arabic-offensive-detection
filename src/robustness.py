@@ -47,7 +47,8 @@ def token_stats(model, texts):
     return out
 
 
-def test_checkpoint(path, dataset, shares, seed, recognizer=None, backoff=None, predictions_dir=PREDICTIONS):
+def test_checkpoint(path, dataset, shares, seed, recognizer=None, backoff=None, predictions_dir=PREDICTIONS,
+                    skip_check=False, keep_known=False):
     df = pd.read_csv(f"data/processed/{dataset}_test.csv")
     raw, labels = df["raw"].fillna("").astype(str).tolist(), df["label"].tolist()
     model = BaseModel.load(path)
@@ -62,13 +63,15 @@ def test_checkpoint(path, dataset, shares, seed, recognizer=None, backoff=None, 
             tweets, words_changed = disguise(raw, trick, share, seed)
             versions.append((trick, share, [normalise(t) for t in tweets], words_changed))
             raw_versions.append(tweets)
-    if shares == SHARES and seed == TEST_SEED:  # the team's test: make sure the tweets are the team's too
+    if skip_check:
+        print("  disguise check skipped (--skip-check): these tweets are not verified against the team's")
+    elif shares == SHARES and seed == TEST_SEED:  # the team's test: make sure the tweets are the team's too
         check_disguised(f"{dataset}_test", [texts for _, _, texts, _ in versions])
     else:
         print("  other shares or seed than the team's: do not mix these scores with the report's")
 
     if recognizer:  # after the check, so the disguised tweets are still verified
-        versions = [(trick, share, [normalise(t) for t in recognizer.correct(tweets, backoff)], words_changed)
+        versions = [(trick, share, [normalise(t) for t in recognizer.correct(tweets, backoff, keep_known)], words_changed)
                     for (trick, share, _, words_changed), tweets in zip(versions, raw_versions)]
 
     rows, predictions = [], {"label": labels}
@@ -100,13 +103,17 @@ def main():
     ap.add_argument("--seed", type=int, default=TEST_SEED, help="seed of the disguises: keep it the same for all models")
     ap.add_argument("--recognizer", help="repair the tweets with this trained word recogniser first")
     ap.add_argument("--backoff", choices=BACKOFFS, default="pass", help="what to do with words it predicts as <unk>")
+    ap.add_argument("--skip-check", action="store_true", help="do not compare the disguised tweets with the team's")
+    ap.add_argument("--keep-known", action="store_true",
+                    help="the recogniser leaves words already in its vocabulary unchanged")
     args = ap.parse_args()
 
     recognizer, table, predictions_dir = None, TABLE, PREDICTIONS
     if args.recognizer:
         recognizer = Recognizer.load(args.recognizer)
-        table = TABLE.with_name(f"robustness_recognizer_{args.backoff}.csv")
-        predictions_dir = PREDICTIONS / f"recognizer_{args.backoff}"
+        variant = args.backoff + ("_keep" if args.keep_known else "")
+        table = TABLE.with_name(f"robustness_recognizer_{variant}.csv")
+        predictions_dir = PREDICTIONS / f"recognizer_{variant}"
 
     # Expand wildcards here too, because Windows terminals don't do it.
     paths = sorted({p for pattern in args.checkpoints for p in glob.glob(pattern)})
@@ -116,7 +123,8 @@ def main():
     for path in paths:
         print(f"Testing {path}")
         for dataset in args.datasets:
-            new = test_checkpoint(path, dataset, args.shares, args.seed, recognizer, args.backoff, predictions_dir)
+            new = test_checkpoint(path, dataset, args.shares, args.seed, recognizer, args.backoff, predictions_dir,
+                                  args.skip_check, args.keep_known)
             if table.exists():
                 old = pd.read_csv(table)
                 same = (old["run"] == Path(path).stem) & (old["test_set"] == dataset)

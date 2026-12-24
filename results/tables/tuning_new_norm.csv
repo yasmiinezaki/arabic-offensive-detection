@@ -1,0 +1,5 @@
+time,recipe,model,seed,learning_rate,dropout,val_macro_f1,best_epoch,train_seconds
+2026-12-24 01:29,shared,cnn_bilstm,1,0.001,0.25,0.8015,1,21.2
+2026-12-24 01:29,shared,cnn_bilstm,1,0.001,0.5,0.8084,1,10.2
+2026-12-24 01:30,shared,cnn_bilstm,1,0.003,0.25,0.7981,1,10.2
+2026-12-24 01:30,shared,cnn_bilstm,1,0.003,0.5,0.8053,1,10.3
